@@ -1,0 +1,8 @@
+Hello {{ first_name }},
+
+Your video visit with {{ practice.name }} is on {{ when|date:"l j F Y \a\t H:i" }}.
+
+Join here a few minutes early: {{ url }}
+You'll need the 6-digit joining code we sent in a separate email. The link opens a camera and microphone test first.
+
+The visit is not recorded. If the call drops, the practice will phone you on your callback number.

@@ -1,0 +1,10 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Join your video visit{% endblock %}
+{% block content %}
+<form method="post" class="pd-card space-y-3">{% csrf_token %}
+  <h1 class="text-xl font-semibold">Join your video visit</h1>
+  <p class="text-sm">{{ appt.starts_at|date:"l j F, H:i" }}. Enter the 6-digit joining code from your email.</p>
+  {% if error %}<p class="text-sm text-red-700" role="alert">{{ error }}</p>{% endif %}
+  <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="pd-input text-2xl tracking-widest" required>
+  <button class="pd-btn brand-bg w-full">Continue</button></form>
+{% endblock %}

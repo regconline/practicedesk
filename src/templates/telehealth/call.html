@@ -1,0 +1,33 @@
+{% load static %}<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Video visit</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body class="bg-slate-900 text-white min-h-screen">
+<main id="video" data-role="{{ role }}" data-signal="{{ signal_url }}" data-audio-only="{% if session.audio_only %}1{% endif %}" class="mx-auto max-w-5xl p-3 space-y-3">
+  {% csrf_token %}
+  {{ ice|json_script:"ice-servers" }}
+  <div class="flex flex-wrap items-center gap-2"><h1 class="font-semibold mr-auto">Video visit with {{ other }}</h1><span class="text-xs">Not recorded</span></div>
+  <p id="vstatus" class="rounded-lg bg-slate-800 p-2 text-sm" aria-live="polite">{% if role == "patient" %}You're in the waiting room. The practitioner will let you in.{% else %}Starting…{% endif %}</p>
+  <div class="relative"><video id="remote" autoplay playsinline class="w-full rounded-xl bg-black aspect-video"></video>
+    <video id="local" autoplay playsinline muted class="absolute bottom-2 right-2 w-1/4 rounded-lg border border-white/40"></video></div>
+  <div class="flex flex-wrap gap-2">
+    <button data-mute class="pd-btn-secondary bg-white">Mute</button><button data-camera class="pd-btn-secondary bg-white">Camera off</button>
+    <button data-switch class="pd-btn-secondary bg-white">Switch camera</button>
+    {% if role == "practitioner" %}<button data-share class="pd-btn-secondary bg-white">Share screen</button>{% endif %}
+  </div>
+  {% if role == "practitioner" %}
+  <section class="rounded-xl bg-white text-slate-900 p-3 space-y-2 text-sm">
+    <p><strong>{{ appt.patient.full_name }}</strong> · born {{ appt.patient.date_of_birth|date:"j M Y" }} · callback {{ appt.callback_number|default:appt.patient.mobile }} · location given: {{ appt.patient_location|default:"—" }}</p>
+    <p>Status: <strong id="session-status">{{ session.get_status_display }}</strong>{% if provider_status %} · {{ provider_status.note }}{% endif %}</p>
+    <form method="post" action="{% url 'video-action' appt.public_id %}" class="flex flex-wrap gap-2">{% csrf_token %}
+      {% if session.status == "waiting" or session.status == "scheduled" %}<button name="action" value="admit" class="pd-btn">Admit patient</button>{% endif %}
+      <button name="action" value="audio_only" class="pd-btn-secondary">{% if session.audio_only %}Back to video{% else %}Audio only{% endif %}</button>
+      <button name="action" value="end" class="pd-btn-danger">End visit</button></form>
+    <form method="post" action="{% url 'video-action' appt.public_id %}" class="flex flex-wrap gap-2 items-end">{% csrf_token %}<input type="hidden" name="action" value="convert">
+      <select name="mode" class="pd-input w-auto"><option value="phone">Continue by phone</option><option value="in_person">Ask to come in</option></select>
+      <input name="reason" class="pd-input w-auto" placeholder="Reason" required><button class="pd-btn-secondary">Change visit type</button></form>
+    {% if encounter %}<a class="underline" href="{% url 'encounter' encounter.public_id %}" target="_blank" rel="noopener">Open notes beside the video</a>{% else %}
+    <form method="post" action="{% url 'encounter-start' appt.patient.public_id %}" target="_blank">{% csrf_token %}<input type="hidden" name="mode" value="virtual"><button class="underline">Start notes in a new tab</button></form>{% endif %}
+  </section>{% else %}
+  <p class="text-sm">If the call drops, the practice will phone you. You can also come back to this page to rejoin.</p>{% endif %}
+</main>
+<script src="{% static 'js/video.js' %}" defer></script>
+</body></html>

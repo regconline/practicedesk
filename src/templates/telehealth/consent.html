@@ -1,0 +1,9 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Telehealth consent{% endblock %}
+{% block content %}
+<form method="post" class="pd-card space-y-3">{% csrf_token %}<input type="hidden" name="consent" value="yes">
+  <h1 class="text-xl font-semibold">{{ doc.title }}</h1>
+  <div class="text-sm whitespace-pre-line max-h-80 overflow-y-auto">{{ doc.body }}</div>
+  <label class="flex gap-2 text-sm"><input type="checkbox" required> I have read and accept this.</label>
+  <button class="pd-btn brand-bg w-full">Accept and continue</button></form>
+{% endblock %}

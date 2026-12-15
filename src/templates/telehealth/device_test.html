@@ -1,0 +1,13 @@
+{% extends "bookings/public/base.html" %}
+{% load static %}
+{% block title %}Check your camera{% endblock %}
+{% block content %}
+<section class="pd-card space-y-3">
+  <h1 class="text-xl font-semibold">Check your camera and microphone</h1>
+  <video id="preview" autoplay playsinline muted class="w-full rounded-lg bg-slate-900 aspect-video"></video>
+  <p id="test-status" class="text-sm" aria-live="polite">Allow camera and microphone when your browser asks.</p>
+  <p class="text-sm">If your connection is weak, the practitioner can switch to audio only. If the call drops, they'll phone you on {{ appt.callback_number|default:"your number" }}.</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="ready" value="yes"><button class="pd-btn brand-bg w-full">Go to the waiting room</button></form>
+</section>
+<script src="{% static 'js/devicetest.js' %}" defer></script>
+{% endblock %}
