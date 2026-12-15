@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Setup{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold">Set up {{ practice_obj.name }}</h1>
+<p class="text-sm text-slate-600 mb-3">{{ done }} of {{ total }} done. Each step saves on its own; come back any time.</p>
+<div class="h-2 rounded-full bg-slate-200 mb-5" role="progressbar" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ done }}"><div class="pd-progress h-2 rounded-full bg-teal-700" data-pct="{% widthratio done total 100 %}"></div></div>
+<ol class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100">
+  {% for s in steps %}
+  <li><a href="{% url s.url %}" class="flex items-center gap-3 p-4 hover:bg-slate-50 min-h-11">
+    <span class="inline-flex h-7 w-7 items-center justify-center rounded-full text-sm {% if s.done %}bg-emerald-100 text-emerald-900{% else %}bg-slate-100 text-slate-700{% endif %}">{% if s.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+    <span class="flex-1">{{ s.title }}</span><span class="text-xs text-slate-500">{% if s.done %}Done{% else %}To do{% endif %}</span></a></li>
+  {% endfor %}
+</ol>
+{% if blockers %}
+<section class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+  <h2 class="font-semibold text-amber-900">Before you can publish</h2>
+  <ul class="list-disc pl-5 text-sm text-amber-900">{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+<p class="mt-6 text-xs text-slate-500"><a class="underline" href="https://www.regcdigital.co.za/" rel="noopener">Need a full website?</a> RegC Digital builds them.</p>
+{% endblock %}

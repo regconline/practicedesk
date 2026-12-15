@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Working hours{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a class="underline" href="{% url 'setup-home' %}">← Setup checklist</a></p>
+<h1 class="text-2xl font-semibold mb-3">Working hours and time off</h1>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 mb-6">
+  {% for r in rules %}
+  <form method="post" class="flex items-center justify-between p-3 text-sm">{% csrf_token %}<input type="hidden" name="kind" value="delete"><input type="hidden" name="rule" value="{{ r.public_id }}">
+    <span>{{ r.practitioner }} · {{ r.get_weekday_display }} {{ r.start|time:"H:i" }}–{{ r.end|time:"H:i" }}{% if r.room %} · {{ r.room }}{% endif %}</span><button class="underline">Remove</button></form>
+  {% empty %}<p class="p-4 text-sm text-slate-600">No hours yet.</p>{% endfor %}
+</section>
+<div class="grid gap-4 md:grid-cols-2">
+<form method="post" class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">{% csrf_token %}<input type="hidden" name="kind" value="hours">
+  <h2 class="font-semibold">Add hours</h2>{% include "includes/fields.html" %}<button class="pd-btn">Add</button></form>
+<div class="space-y-4">
+<form method="post" class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">{% csrf_token %}<input type="hidden" name="kind" value="off">
+  <h2 class="font-semibold">Leave, breaks and holidays</h2>{% include "includes/fields.html" with form=off_form %}<button class="pd-btn">Add time off</button>
+  <ul class="text-sm">{% for t in time_off %}<li>{{ t.starts_at|date:"j M H:i" }}–{{ t.ends_at|date:"j M H:i" }} {{ t.reason }}</li>{% endfor %}</ul></form>
+<form method="post" action="{% url 'setup-rooms-add' %}" class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">{% csrf_token %}
+  <label class="block text-sm font-medium">Add a room<input name="name" maxlength="60" class="pd-input"></label><button class="pd-btn">Add room</button></form>
+</div></div>
+{% endblock %}

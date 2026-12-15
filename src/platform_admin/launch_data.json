@@ -2,35 +2,113 @@
   "_note": "Loaded once into an empty database. After that, edit plans, prices and legal texts in the RegC admin console.",
   "plans": [
     {
-      "code": "solo", "name": "Solo", "max_practitioners": 1, "max_other_staff": 1,
-      "white_label": false, "custom_booking_domain": false, "custom_permission_sets": false,
-      "dedicated_database_option": false, "is_custom_quote": false,
-      "setup_fee_cents": 150000, "trial_days": 30, "extra_consultation_cents": 4500,
-      "monthly_cap_cents": 375000, "vat_rate_percent": "0",
-      "bands": [[50, 79900]]
+      "code": "solo",
+      "name": "Solo",
+      "max_practitioners": 1,
+      "max_other_staff": 1,
+      "white_label": false,
+      "custom_booking_domain": false,
+      "custom_permission_sets": false,
+      "dedicated_database_option": false,
+      "is_custom_quote": false,
+      "setup_fee_cents": 150000,
+      "trial_days": 30,
+      "extra_consultation_cents": 4500,
+      "monthly_cap_cents": 375000,
+      "vat_rate_percent": "0",
+      "bands": [
+        [
+          50,
+          79900
+        ]
+      ]
     },
     {
-      "code": "practice", "name": "Practice", "max_practitioners": 5, "max_other_staff": null,
-      "white_label": true, "custom_booking_domain": true, "custom_permission_sets": true,
-      "dedicated_database_option": false, "is_custom_quote": false,
-      "setup_fee_cents": 350000, "trial_days": 0, "extra_consultation_cents": 1500,
-      "monthly_cap_cents": 675000, "vat_rate_percent": "0",
-      "bands": [[50, 229900], [100, 375000]]
+      "code": "practice",
+      "name": "Practice",
+      "max_practitioners": 5,
+      "max_other_staff": null,
+      "white_label": true,
+      "custom_booking_domain": true,
+      "custom_permission_sets": true,
+      "dedicated_database_option": false,
+      "is_custom_quote": false,
+      "setup_fee_cents": 350000,
+      "trial_days": 0,
+      "extra_consultation_cents": 1500,
+      "monthly_cap_cents": 675000,
+      "vat_rate_percent": "0",
+      "bands": [
+        [
+          50,
+          229900
+        ],
+        [
+          100,
+          375000
+        ]
+      ]
     },
     {
-      "code": "group", "name": "Group", "max_practitioners": null, "max_other_staff": null,
-      "white_label": true, "custom_booking_domain": true, "custom_permission_sets": true,
-      "dedicated_database_option": true, "is_custom_quote": true,
-      "setup_fee_cents": 0, "trial_days": 0, "extra_consultation_cents": 0,
-      "monthly_cap_cents": null, "vat_rate_percent": "0",
+      "code": "group",
+      "name": "Group",
+      "max_practitioners": null,
+      "max_other_staff": null,
+      "white_label": true,
+      "custom_booking_domain": true,
+      "custom_permission_sets": true,
+      "dedicated_database_option": true,
+      "is_custom_quote": true,
+      "setup_fee_cents": 0,
+      "trial_days": 0,
+      "extra_consultation_cents": 0,
+      "monthly_cap_cents": null,
+      "vat_rate_percent": "0",
       "bands": []
     }
   ],
   "legal": [
     {
-      "kind": "confidentiality", "version": "draft-1",
+      "kind": "confidentiality",
+      "version": "draft-1",
       "title": "Confidentiality undertaking",
       "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. Who this applies to\n[Lawyer to complete: every practice staff member and every RegC Digital employee or contractor with access to PracticeDesk.]\n\n2. Information covered\n[Lawyer to complete: patient information and other personal information processed in PracticeDesk.]\n\n3. Your obligations\n[Lawyer to complete, with reference to POPIA and the practice's own policies.]\n\n4. Reporting a suspected breach\n[Lawyer to complete: who to tell and how quickly.]\n\n5. After you leave\n[Lawyer to complete.]\n\nBy accepting, you confirm you have read this undertaking. Your acceptance, its version and the date are recorded."
+    },
+    {
+      "kind": "subscription",
+      "version": "draft-1",
+      "title": "Subscription terms",
+      "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. The service\n[Lawyer to complete: what RegC provides and service levels; no uptime guarantee while on free or burstable services]\n\n2. Fees\n[Lawyer to complete: plan, setup fee and monthly usage billing as shown in the price list]\n\n3. Non-payment\n[Lawyer to complete: grace period, then pausing new bookings; records and export stay available]\n\n4. Ending\n[Lawyer to complete: 30 days' notice, export and retention]"
+    },
+    {
+      "kind": "operator",
+      "version": "draft-1",
+      "title": "Operator agreement (POPIA section 21)",
+      "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. Roles\n[Lawyer to complete: the practice is the responsible party and RegC Digital its operator]\n\n2. Instructions\n[Lawyer to complete: RegC processes patient information only on the practice's instructions]\n\n3. Security measures\n[Lawyer to complete: the safeguards RegC maintains]\n\n4. Sub-operators\n[Lawyer to complete: the services listed in SUBPROCESSORS]\n\n5. Breach notice\n[Lawyer to complete: RegC informs the practice without delay, target 24 hours]\n\n6. End of agreement\n[Lawyer to complete: return and destruction of information]"
+    },
+    {
+      "kind": "privacy_notice",
+      "version": "draft-1",
+      "title": "Privacy notice",
+      "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. Who processes your information\n[Lawyer to complete: the practice, with RegC Digital as its operator]\n\n2. What is collected and why\n[Lawyer to complete: per field]\n\n3. Who it is shared with\n[Lawyer to complete: only as needed and with consent]\n\n4. Your rights\n[Lawyer to complete: access, correction, objection, deletion and complaints to the Information Regulator]"
+    },
+    {
+      "kind": "booking_consent",
+      "version": "draft-1",
+      "title": "Booking consent",
+      "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. Processing for booking\n[Lawyer to complete: consent to use your details to arrange your visit]\n\n2. Messages\n[Lawyer to complete: consent to receive booking messages, without clinical details]"
+    },
+    {
+      "kind": "telehealth_consent",
+      "version": "draft-1",
+      "title": "Telehealth consent",
+      "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. Transmission type\n[Lawyer to complete: video or phone]\n\n2. Privacy risks and security measures\n[Lawyer to complete: as required by HPCSA Booklet 10]\n\n3. Cost\n[Lawyer to complete: the fee for the consultation]\n\n4. Who may see the information\n[Lawyer to complete: and any sharing with others]\n\n5. Limits of remote care\n[Lawyer to complete: the practitioner may ask you to come in]"
+    },
+    {
+      "kind": "paia",
+      "version": "draft-1",
+      "title": "PAIA information",
+      "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. Information officer\n[Lawyer to complete: contact details]\n\n2. Records held\n[Lawyer to complete: categories]\n\n3. How to request access\n[Lawyer to complete: procedure]"
     }
   ]
 }

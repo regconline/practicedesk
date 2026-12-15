@@ -9,6 +9,12 @@ from django.db import models
 class LegalDocument(models.Model):
     class Kind(models.TextChoices):
         CONFIDENTIALITY = "confidentiality", "Confidentiality undertaking (staff and RegC)"
+        SUBSCRIPTION = "subscription", "Subscription terms (practice)"
+        OPERATOR = "operator", "Operator agreement (POPIA)"
+        PRIVACY_NOTICE = "privacy_notice", "Privacy notice (patients)"
+        BOOKING_CONSENT = "booking_consent", "Booking consent (patients)"
+        TELEHEALTH_CONSENT = "telehealth_consent", "Telehealth consent (patients)"
+        PAIA = "paia", "PAIA information"
 
     kind = models.CharField(max_length=30, choices=Kind.choices)
     version = models.CharField(max_length=20)

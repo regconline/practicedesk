@@ -75,7 +75,7 @@ def make_user(email: str, name: str, *, mfa: bool = True, accept_legal: bool = T
     if mfa:
         add_mfa(user)
     if accept_legal:
-        doc = LegalDocument.objects.filter(is_current=True).first()
+        doc = LegalDocument.objects.filter(is_current=True, kind="confidentiality").first()
         if doc:
             LegalAcceptance.objects.create(user=user, document=doc)
     return user

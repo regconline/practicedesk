@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Practitioners{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a class="underline" href="{% url 'setup-home' %}">← Setup checklist</a></p>
+<h1 class="text-2xl font-semibold mb-3">Practitioners</h1>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 mb-6">
+  {% for p in profiles %}
+  <div class="p-4">
+    <p class="font-medium">{{ p.registered_name }} <span class="text-sm text-slate-600">· {{ p.get_council_display }} {{ p.registration_number }} · {{ p.profession }}</span></p>
+    {% with c=p.latest_check %}
+    <p class="text-sm">{% if p.is_verified %}<span class="text-emerald-800">Registration checked on {{ c.checked_at|date:"j M Y" }}</span> · next check by {{ c.next_check_due|date:"j M Y" }}{% elif c %}Status: {{ c.get_status_display }}{% else %}Waiting for RegC to check the registration{% endif %}</p>
+    {% endwith %}
+  </div>
+  {% empty %}<p class="p-4 text-sm text-slate-600">No practitioners yet.</p>{% endfor %}
+</section>
+<form method="post" class="max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  {% csrf_token %}
+  <h2 class="text-lg font-semibold">Add a practitioner</h2>
+  <p class="text-sm text-slate-600">Invite the person as staff first. RegC checks the public register and the person's identity before the booking page can go live, video visits can start or documents can be signed.</p>
+  {% include "includes/fields.html" %}
+  <button class="pd-btn">Add practitioner</button>
+</form>
+{% endblock %}

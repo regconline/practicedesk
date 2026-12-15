@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a class="underline" href="{% url 'setup-home' %}">← Setup checklist</a></p>
+<h1 class="text-2xl font-semibold mb-3">Services</h1>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 mb-6">
+  {% for s in services %}
+  <a href="{% url 'setup-service-edit' s.public_id %}" class="flex justify-between p-4 hover:bg-slate-50"><span>{{ s.name }} · {{ s.duration_minutes }} min · {{ s.get_visit_type_display }}{% if not s.is_active %} · off{% endif %}</span><span>{% if s.price is not None %}R{{ s.price }}{% endif %}</span></a>
+  {% empty %}<p class="p-4 text-sm text-slate-600">No services yet.</p>{% endfor %}
+</section>
+<form method="post" class="max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  {% csrf_token %}
+  <h2 class="text-lg font-semibold">{% if editing %}Edit {{ editing.name }}{% else %}Add a service{% endif %}</h2>
+  {% include "includes/fields.html" %}
+  <button class="pd-btn">Save service</button>
+</form>
+{% endblock %}

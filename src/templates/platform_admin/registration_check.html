@@ -1,0 +1,7 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ profile.registered_name }} · {{ practice.name }}</h1>
+<p>{{ profile.get_council_display }} {{ profile.registration_number }} · {{ profile.profession }} · {{ profile.register_category }} {% if profile.conditions_on_practice %}· Conditions: {{ profile.conditions_on_practice }}{% endif %}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="submit" value="Record check"></form>
+<h2>History</h2><ul>{% for c in checks %}<li>{{ c.checked_at }} · {{ c.get_status_display }} · {{ c.checked_by }} · {{ c.evidence|truncatechars:80 }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+{% endblock %}

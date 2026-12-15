@@ -40,6 +40,19 @@ class ConsoleSite(admin.AdminSite):
             and has_recent_mfa(request, max_age=12 * 3600)
         )
 
+    def get_urls(self) -> list[Any]:
+        from platform_admin import console_views
+
+        extra = [
+            path("registrations/", self.admin_view(console_views.registrations), name="registrations"),
+            path(
+                "registrations/<uuid:practice_id>/<uuid:profile_id>/",
+                self.admin_view(console_views.registration_check),
+                name="registration-check",
+            ),
+        ]
+        return extra + super().get_urls()
+
     def login(self, request: HttpRequest, extra_context: dict[str, Any] | None = None) -> HttpResponse:
         # Always use the main sign-in (with its second factor), never a separate admin password form.
         return redirect(f"/accounts/login/?next={request.get_full_path()}")

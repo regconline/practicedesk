@@ -1,0 +1,15 @@
+{% for e in form.non_field_errors %}<p class="text-sm text-red-700" role="alert">{{ e }}</p>{% endfor %}
+{% for field in form %}
+  {% if field.is_hidden %}{{ field }}{% else %}
+  <div class="space-y-1">
+    {% if field.field.widget.input_type == "checkbox" and not field.field.choices %}
+      <label class="flex items-start gap-2 text-sm">{{ field }} <span>{{ field.label }}</span></label>
+    {% else %}
+      <label for="{{ field.id_for_label }}" class="block text-sm font-medium">{{ field.label }}{% if field.field.required %} <span class="text-red-700" aria-hidden="true">*</span>{% endif %}</label>
+      <div class="pd-field">{{ field }}</div>
+    {% endif %}
+    {% if field.help_text %}<p class="text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+    {% for e in field.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+  </div>
+  {% endif %}
+{% endfor %}

@@ -18,6 +18,7 @@ dependencies = [
     "pyhanko>=0.25",
     "gunicorn>=23",
     "whitenoise>=6.7",
+    "segno>=1.6.6",
 ]
 
 [dependency-groups]

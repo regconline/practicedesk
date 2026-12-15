@@ -122,6 +122,7 @@ DATABASES = {
 }
 DATABASE_ROUTERS = ["core.routing.TenantDatabaseRouter"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+FORMS_URLFIELD_ASSUME_HTTPS = True
 
 # Short-lived cache and rate limits live in PostgreSQL (no Redis at launch, spec Part 2).
 CACHES = {

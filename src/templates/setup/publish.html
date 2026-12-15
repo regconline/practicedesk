@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Publish{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a class="underline" href="{% url 'setup-home' %}">← Setup checklist</a></p>
+<div class="mx-auto max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  <h1 class="text-xl font-semibold">Test and publish</h1>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="test_done"><p class="text-sm">Book a test visit as if you were a patient using the preview, then confirm it from your inbox.</p><button class="pd-btn-secondary mt-2">I've run a test booking</button></form>
+  {% if host %}
+    <p class="text-sm">Booking page: <a class="underline" href="https://{{ host.hostname }}/" rel="noopener">https://{{ host.hostname }}/</a>{% if practice_obj.bookings_paused %} · <strong>bookings paused</strong>{% endif %}</p>
+    <p class="text-sm"><a class="underline" href="{% url 'setup-qr' %}">Download QR code</a> · Button for your website: <code class="text-xs">&lt;a href="https://{{ host.hostname }}/"&gt;Book now&lt;/a&gt;</code></p>
+    <form method="post">{% csrf_token %}{% if practice_obj.bookings_paused %}<button name="action" value="resume" class="pd-btn">Resume bookings</button>{% else %}<button name="action" value="pause" class="pd-btn-secondary">Pause bookings</button>{% endif %}</form>
+  {% endif %}
+  {% if blockers %}<ul class="list-disc pl-5 text-sm text-amber-900">{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+  {% if not host %}<form method="post">{% csrf_token %}<button name="action" value="publish" class="pd-btn" {% if blockers %}disabled aria-disabled="true"{% endif %}>Publish booking page</button></form>{% endif %}
+</div>
+{% endblock %}

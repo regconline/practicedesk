@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Medical aids and payments{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a class="underline" href="{% url 'setup-home' %}">← Setup checklist</a></p>
+<h1 class="text-2xl font-semibold mb-3">Medical aids and payment methods</h1>
+<form method="post" class="max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-4 mb-6">{% csrf_token %}
+  {% include "includes/fields.html" %}<button class="pd-btn">Save</button></form>
+<h2 class="text-lg font-semibold mb-2">Schemes you work with</h2>
+<p class="text-sm text-slate-600 mb-2">Names are shown as text. PracticeDesk never contacts a scheme; you check cover and claim outside the system.</p>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 mb-4">
+  {% for ps in schemes %}
+  <form method="post" class="flex justify-between items-center p-3 text-sm">{% csrf_token %}<input type="hidden" name="kind" value="toggle"><input type="hidden" name="ps" value="{{ ps.public_id }}">
+    <span>{{ ps.display_name }}{% if ps.patient_note %} · {{ ps.patient_note }}{% endif %}</span><button class="underline">{% if ps.is_active %}Switch off{% else %}Switch on{% endif %}</button></form>
+  {% empty %}<p class="p-4 text-sm text-slate-600">None added yet.</p>{% endfor %}
+</section>
+<form method="post" class="max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-3">{% csrf_token %}<input type="hidden" name="kind" value="scheme">
+  <label class="block text-sm font-medium">From RegC's list<select name="scheme" class="pd-input"><option value="">—</option>{% for s in available %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></label>
+  <label class="block text-sm font-medium">Or a scheme not listed<input name="custom_name" maxlength="120" class="pd-input"></label>
+  <label class="block text-sm font-medium">Note for patients<input name="patient_note" maxlength="200" class="pd-input"></label>
+  <label class="block text-sm font-medium">Private staff notes<textarea name="staff_notes" rows="2" class="pd-input"></textarea></label>
+  <button class="pd-btn">Add scheme</button></form>
+{% endblock %}

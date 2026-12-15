@@ -5,6 +5,7 @@ from django.views.generic import RedirectView
 from accounts import views as account_views
 from audit import views as audit_views
 from platform_admin.admin import console
+from practices import setup_views
 from practices import views as practice_views
 from staff import views as staff_views
 
@@ -31,6 +32,21 @@ urlpatterns = [
     path("desk/staff/mfa-resets/", staff_views.mfa_resets, name="mfa-resets"),
     path("desk/staff/mfa-resets/<uuid:public_id>/", staff_views.mfa_reset_decide, name="mfa-reset-decide"),
     path("desk/audit/", audit_views.audit_log, name="audit-log"),
+    # Setup (Phase 2)
+    path("desk/setup/", setup_views.setup_home, name="setup-home"),
+    path("desk/setup/details/", setup_views.setup_details, name="setup-details"),
+    path("desk/setup/terms/", setup_views.setup_terms, name="setup-terms"),
+    path("desk/setup/practitioners/", setup_views.setup_practitioners, name="setup-practitioners"),
+    path("desk/setup/mode/", setup_views.setup_mode, name="setup-mode"),
+    path("desk/setup/services/", setup_views.setup_services, name="setup-services"),
+    path("desk/setup/services/<uuid:public_id>/", setup_views.setup_services, name="setup-service-edit"),
+    path("desk/setup/hours/", setup_views.setup_hours, name="setup-hours"),
+    path("desk/setup/rooms/", setup_views.rooms_add, name="setup-rooms-add"),
+    path("desk/setup/payments/", setup_views.setup_schemes, name="setup-schemes"),
+    path("desk/setup/branding/", setup_views.setup_branding, name="setup-branding"),
+    path("desk/setup/policies/", setup_views.setup_policies, name="setup-policies"),
+    path("desk/setup/publish/", setup_views.setup_publish, name="setup-publish"),
+    path("desk/setup/qr.svg", setup_views.booking_qr, name="setup-qr"),
     path("desk/audit/export.csv", audit_views.audit_export, name="audit-export"),
     # RegC admin console (MFA and RegC staff only)
     path(settings.ADMIN_PATH, console.urls),

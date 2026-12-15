@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Terms{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a class="underline" href="{% url 'setup-home' %}">← Setup checklist</a></p>
+<form method="post" class="mx-auto max-w-2xl space-y-4">
+  {% csrf_token %}
+  {% for d in docs %}
+  <article class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+    {% if d.needs_legal_review %}<p class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900">Draft for legal review.</p>{% endif %}
+    <h2 class="text-lg font-semibold">{{ d.title }} <span class="text-xs text-slate-500">v{{ d.version }}</span></h2>
+    <div class="text-sm whitespace-pre-line max-h-72 overflow-y-auto">{{ d.body }}</div>
+    {% for k, v in accepted.items %}{% if k == d.kind %}<p class="text-sm text-emerald-800">Accepted v{{ v.version }} by {{ v.name }}.</p>{% endif %}{% endfor %}
+    <label class="flex gap-2 text-sm"><input type="checkbox" name="{{ d.kind }}" value="yes"> I accept this on behalf of the practice.</label>
+  </article>
+  {% empty %}<p class="text-sm">No documents published yet. RegC Digital will publish them.</p>{% endfor %}
+  <button class="pd-btn">Record acceptance</button>
+</form>
+{% endblock %}

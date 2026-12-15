@@ -1,3 +1,7 @@
+// Progress bars set from data attributes (no inline styles under the Content Security Policy).
+document.querySelectorAll("[data-pct]").forEach(function (el) {
+  el.style.width = Math.max(0, Math.min(100, parseInt(el.getAttribute("data-pct") || "0", 10))) + "%";
+});
 // RegC PracticeDesk: idle screen lock. No inline scripts (strict Content Security Policy).
 // The lock covers the page instead of leaving it, so unsaved work in open forms is kept.
 (function () {

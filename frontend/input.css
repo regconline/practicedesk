@@ -15,3 +15,14 @@
   .allauth table { @apply w-full text-sm; }
   .allauth ul.errorlist { @apply text-sm text-red-700; }
 }
+
+@layer components {
+  .pd-btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-[#1E2A5A] px-4 py-2 font-medium text-white hover:bg-[#5B2A86] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#B0127A] disabled:opacity-50; }
+  .pd-btn-secondary { @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-[#1E2A5A] px-4 py-2 font-medium text-[#1E2A5A] hover:bg-slate-50; }
+  .pd-btn-danger { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-red-700 px-4 py-2 font-medium text-white; }
+  .pd-input, .pd-field input:not([type=checkbox]):not([type=radio]), .pd-field select, .pd-field textarea {
+    @apply mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 min-h-11;
+  }
+  .pd-card { @apply rounded-2xl bg-white border border-slate-200 p-5; }
+  .pd-badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+}

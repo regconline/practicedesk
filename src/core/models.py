@@ -39,7 +39,10 @@ class TenantModel(models.Model):
 
     class Meta:
         abstract = True
+        # Framework internals (form fields, related lookups) use the unscoped manager, which row-level
+        # security still limits to the current practice. Application code uses ``objects``.
         base_manager_name = "unscoped"
+        default_manager_name = "unscoped"
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         pid = require_practice_id()

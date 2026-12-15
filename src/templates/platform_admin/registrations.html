@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Practitioner registration checks</h1>
+<p>Check the HPCSA iRegister (or the relevant council) by hand. A correct number format is not proof. Never scrape the register.</p>
+<table><thead><tr><th>Practice</th><th>Practitioner</th><th>Council and number</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.practice.name }}</td><td>{{ r.profile.registered_name }}</td><td>{{ r.profile.get_council_display }} {{ r.profile.registration_number }}</td>
+<td>{% if r.verified %}Verified until {{ r.check.next_check_due }}{% elif r.check %}{{ r.check.get_status_display }}{% else %}Not checked{% endif %}</td>
+<td><a href="{% url 'console:registration-check' r.practice.public_id r.profile.public_id %}">Record check</a></td></tr>
+{% empty %}<tr><td colspan="5">No practitioners yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}
