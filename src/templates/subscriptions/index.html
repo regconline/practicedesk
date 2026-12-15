@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Subscription{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-3">Subscription · {{ plan.name }}</h1>
+<p class="pd-card text-sm mb-4">Fully paid visits so far this month: <strong>{{ count_this_month }}</strong>. If a bill stays unpaid 14 days after it's due, new online bookings pause. Your records, documents and export always stay available.</p>
+<section class="pd-card mb-4 text-sm"><h2 class="font-semibold mb-2">Bills from RegC Digital</h2>
+<table class="w-full"><tr class="text-left"><th>Month</th><th>Paid visits</th><th>Amount</th><th>Status</th><th></th></tr>
+{% for b in bills %}<tr><td>{{ b.month|date:"M Y" }}</td><td>{{ b.paid_consultations }}</td><td>R{{ b.total_rand }}</td><td>{{ b.get_status_display }} · due {{ b.due_on|date:"j M" }}</td>
+<td>{% if b.status == "open" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="pay"><input type="hidden" name="bill" value="{{ b.pk }}"><button class="pd-btn-secondary">Pay online</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">No bills yet.</td></tr>{% endfor %}</table></section>
+<section class="pd-card text-sm"><h2 class="font-semibold mb-2">Support access</h2><p class="mb-2">RegC support can only see your setup (services, staff roles, booking addresses), never patient or billing records, and only while you allow it.</p>
+<ul class="space-y-2">{% for g in grants %}<li class="flex flex-wrap gap-2 items-center"><span class="mr-auto">{{ g.created_at|date:"j M H:i" }} · {{ g.reason }} · {% if g.is_active %}<strong>open until {{ g.expires_at|time:"H:i" }}</strong>{% elif g.revoked_at %}ended{% elif g.approved_at %}expired{% else %}waiting for you{% endif %}</span>
+{% if not g.approved_at and not g.revoked_at %}<form method="post" class="flex gap-1">{% csrf_token %}<input type="hidden" name="grant" value="{{ g.pk }}"><input type="hidden" name="action" value="approve"><select name="minutes" class="pd-input w-auto"><option>15</option><option selected>30</option><option>60</option></select><button class="pd-btn-secondary">Approve</button></form>{% endif %}
+{% if g.is_active %}<form method="post">{% csrf_token %}<input type="hidden" name="grant" value="{{ g.pk }}"><input type="hidden" name="action" value="revoke"><button class="pd-btn-secondary">End now</button></form>{% endif %}</li>
+{% empty %}<li>No requests.</li>{% endfor %}</ul></section>
+{% endblock %}

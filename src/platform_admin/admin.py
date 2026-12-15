@@ -21,7 +21,8 @@ from accounts.services import has_mfa, has_recent_mfa
 from notifications.models import OutboxMessage
 from platform_admin.models import LegalAcceptance, LegalDocument
 from practices.models import Practice, PracticeHost
-from subscriptions.models import Plan, PlanPriceBand
+from privacy.models import ProcessingActivity
+from subscriptions.models import Plan, PlanPriceBand, SubscriptionBill, SupportGrant
 
 
 class ConsoleSite(admin.AdminSite):
@@ -50,6 +51,9 @@ class ConsoleSite(admin.AdminSite):
                 self.admin_view(console_views.registration_check),
                 name="registration-check",
             ),
+            path("health/", self.admin_view(console_views.health), name="health"),
+            path("billing-run/", self.admin_view(console_views.run_billing), name="billing-run"),
+            path("support/<uuid:practice_id>/", self.admin_view(console_views.support), name="support"),
         ]
         return extra + super().get_urls()
 
@@ -269,3 +273,41 @@ class UserAdmin(ConsoleAdmin):
     search_fields = ("full_name", "email")
     fields = ("full_name", "email", "is_active", "is_staff", "is_regc_admin", "date_joined", "last_login")
     readonly_fields = ("date_joined", "last_login")
+
+
+@admin.register(SubscriptionBill, site=console)
+class SubscriptionBillAdmin(ConsoleAdmin):
+    list_display = ("practice", "month", "paid_consultations", "total_rand", "status", "due_on", "paid_at")
+    list_filter = ("status",)
+    readonly_fields = (
+        "practice",
+        "month",
+        "plan_code",
+        "paid_consultations",
+        "amount_cents",
+        "vat_cents",
+        "total_cents",
+        "gateway_reference",
+        "paid_at",
+    )
+    fields = (*readonly_fields, "status", "due_on")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False  # bills come from the monthly run
+
+
+@admin.register(SupportGrant, site=console)
+class SupportGrantAdmin(ConsoleAdmin):
+    list_display = ("practice", "requested_by", "reason", "approved_at", "expires_at", "revoked_at")
+    readonly_fields = ("practice", "requested_by", "reason", "approved_by", "approved_at", "expires_at", "revoked_at")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False  # use the support screen, so the owner is asked
+
+    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+
+@admin.register(ProcessingActivity, site=console)
+class ProcessingActivityAdmin(ConsoleAdmin):
+    list_display = ("name", "model_label", "storage_location", "region", "leaves_south_africa", "reviewed_at")

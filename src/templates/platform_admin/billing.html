@@ -1,0 +1,5 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post">{% csrf_token %}<p>Create last month's bills (fully paid visit invoices × the plan's bands) and apply the {{ 14 }}-day grace rule. Bills already made are left as they are.</p><input type="submit" value="Run monthly billing"></form>
+<table><tr><th>Practice</th><th>Month</th><th>Paid visits</th><th>Total</th><th>Status</th><th>Due</th></tr>{% for b in bills %}<tr><td>{{ b.practice.name }}</td><td>{{ b.month|date:"M Y" }}</td><td>{{ b.paid_consultations }}</td><td>R{{ b.total_rand }}</td><td>{{ b.get_status_display }}</td><td>{{ b.due_on }}</td></tr>{% endfor %}</table>
+{% endblock %}

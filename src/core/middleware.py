@@ -218,7 +218,7 @@ class TenantTransactionMiddleware:
 class StaffAccessMiddleware:
     """Staff pages need: a signed-in person, a second factor set up, and the confidentiality undertaking."""
 
-    OPEN_PREFIXES = ("/accounts/", "/session/", "/static/", "/invite/", "/legal/", "/healthz")
+    OPEN_PREFIXES = ("/accounts/", "/session/", "/static/", "/invite/", "/legal/", "/healthz", "/verify/", "/webhooks/")
 
     def __init__(self, get_response: Handler) -> None:
         self.get_response = get_response

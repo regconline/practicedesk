@@ -40,6 +40,8 @@ class Command(BaseCommand):
                             done += 1
             # Per-practice work: booking holds, reminders and registration rechecks.
             from bookings import services as booking_services
+            from operations.views import escalate_overdue
+            from portal.models import DocumentShare, PortalCode
             from practices.models import Practice
             from practices.setup import expire_due_checks
 
@@ -50,6 +52,18 @@ class Command(BaseCommand):
                     practice_work += booking_services.warn_staff_before_hold_ends()
                     practice_work += booking_services.send_reminders(practice)
                     practice_work += expire_due_checks()
+                    practice_work += escalate_overdue()
+                    practice_work += DocumentShare.objects.filter(
+                        status__in=["sent", "opened"], expires_at__lte=timezone.now()
+                    ).update(status="expired")
+                    PortalCode.objects.filter(expires_at__lte=timezone.now() - timedelta(days=1)).delete()
+            # RegC billing: last month's bills (idempotent) and the grace-period pause/resume.
+            from subscriptions import services as subs
+
+            last_month = subs.month_start(subs.month_start(timezone.localdate()) - timedelta(days=1))
+            for practice in Practice.objects.exclude(status=Practice.Status.CANCELLED):
+                subs.bill_month(practice, last_month)
+            subs.apply_grace()
             # Checkpoint yesterday's chains once the day has closed.
             day = timezone.localdate() - timedelta(days=1)
             checkpoints = 0

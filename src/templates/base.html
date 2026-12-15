@@ -13,7 +13,7 @@
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-3 focus:bg-white">Skip to content</a>
   <header class="bg-white border-b border-slate-200">
     <div class="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3 flex-wrap">
-      <a href="/desk/" class="font-semibold text-teal-800">PracticeDesk</a>
+      <a href="/desk/" class="font-semibold text-[#1E2A5A]">PracticeDesk</a>
       {% if practice %}
         <a href="{% url 'practice-switch' %}" class="text-sm rounded-full bg-teal-50 text-teal-900 px-3 py-1" title="Switch practice">{{ practice.name }} ▾</a>
       {% endif %}
@@ -21,9 +21,18 @@
       <nav class="ml-auto flex items-center gap-3 text-sm flex-wrap" aria-label="Main">
         {% if membership %}
           <a href="{% url 'desk-home' %}" class="hover:underline">Home</a>
+          {% if "bookings.manage" in caps %}<a href="{% url 'booking-inbox' %}" class="hover:underline">Requests</a><a href="{% url 'reception' %}" class="hover:underline">Reception</a>{% endif %}
+          {% if "bookings.view" in caps %}<a href="{% url 'calendar' %}" class="hover:underline">Calendar</a>{% endif %}
+          {% if "patients.contact" in caps %}<a href="{% url 'patients' %}" class="hover:underline">Patients</a>{% endif %}
+          {% if "clinical.notes" in caps %}<a href="{% url 'clinical-inbox' %}" class="hover:underline">Clinical</a>{% endif %}
+          {% if "billing.all" in caps or "billing.record_payment" in caps or "billing.own" in caps %}<a href="{% url 'invoices' %}" class="hover:underline">Billing</a>{% endif %}
+          {% if "reports.all" in caps or "reports.own" in caps or "reports.financial" in caps or "reports.operational" in caps or "reports.daily" in caps %}<a href="{% url 'reports' %}" class="hover:underline">Reports</a>{% endif %}
+          <a href="{% url 'tasks' %}" class="hover:underline">Tasks</a>
+          {% if "security.settings" in caps %}<a href="{% url 'setup-home' %}" class="hover:underline">Setup</a>{% endif %}
           {% if "staff.manage" in caps %}<a href="{% url 'staff-list' %}" class="hover:underline">Staff</a>{% endif %}
           {% if "audit.view" in caps %}<a href="{% url 'audit-log' %}" class="hover:underline">Audit log</a>{% endif %}
-          {% if "security.settings" in caps %}<a href="{% url 'security-settings' %}" class="hover:underline">Security</a>{% endif %}
+          {% if "security.settings" in caps %}<a href="{% url 'security-settings' %}" class="hover:underline">Security</a><a href="{% url 'privacy' %}" class="hover:underline">Privacy</a>{% endif %}
+          {% if "subscription.manage" in caps %}<a href="{% url 'subscription' %}" class="hover:underline">Subscription</a>{% endif %}
         {% endif %}
         <a href="{% url 'account-security' %}" class="hover:underline">My account</a>
         <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="hover:underline">Sign out</button></form>
@@ -31,6 +40,7 @@
       {% endif %}
     </div>
   </header>
+  {% if support_grant %}<div class="bg-amber-100 text-amber-900 text-sm text-center py-2" role="status">RegC support can see your setup until {{ support_grant.expires_at|time:"H:i" }}. <a class="underline" href="{% url 'subscription' %}">End now</a></div>{% endif %}
   <main id="main" class="mx-auto max-w-5xl px-4 py-6">
     {% if messages %}
       <div class="space-y-2 mb-4" role="status">

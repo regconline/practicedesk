@@ -63,6 +63,13 @@ INSTALLED_APPS = [
     "platform_admin",
     "patients",
     "bookings",
+    "operations",
+    "clinical",
+    "telehealth",
+    "billing",
+    "portal",
+    "reports",
+    "privacy",
 ]
 
 MIDDLEWARE = [
@@ -268,3 +275,4 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {"django.security.DisallowedHost": {"handlers": ["console"], "level": "WARNING", "propagate": False}},
 }
+AZURE_REGION = env("AZURE_REGION", "southafricanorth")

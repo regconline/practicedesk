@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+{% if grant %}<p><strong>Access open until {{ grant.expires_at|time:"H:i" }}.</strong> Approved by the owner. Everything you view is logged. Patient and billing records are never shown here.</p>
+<h2>Services</h2><ul>{% for n, d, a in data.services %}<li>{{ n }} · {{ d }} min{% if not a %} (off){% endif %}</li>{% endfor %}</ul>
+<h2>Staff</h2><ul>{% for r, s in data.staff %}<li>{{ r }} · {{ s }}</li>{% endfor %}</ul>
+<h2>Booking addresses</h2><ul>{% for h, v in data.hosts %}<li>{{ h }} · {% if v %}verified{% else %}not verified{% endif %}</li>{% endfor %}</ul><p>Visit types: {{ data.mode }}</p>
+{% else %}<p>No open access. Ask the owner; they can approve up to 60 minutes.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="submit" value="Ask for access"></form>{% endif %}
+{% endblock %}

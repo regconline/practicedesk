@@ -1,0 +1,2 @@
+{% extends "admin/base_site.html" %}
+{% block content %}<table><tr><th>Check</th><th>Status</th><th>Detail</th></tr>{% for c in checks %}<tr><td>{{ c.name }}</td><td>{% if c.ok %}OK{% else %}<strong>Needs attention</strong>{% endif %}</td><td>{{ c.detail }}</td></tr>{% endfor %}</table>{% endblock %}
