@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center gap-2 mb-3">
+  <h1 class="text-2xl font-semibold mr-auto">Calendar</h1>
+  <a class="pd-btn-secondary" href="?view={{ view }}&date={{ prev }}">‹ Previous</a><a class="pd-btn-secondary" href="?view={{ view }}">Today</a><a class="pd-btn-secondary" href="?view={{ view }}&date={{ next }}">Next ›</a>
+  <a class="pd-btn" href="{% url 'staff-booking' %}">New booking</a>
+</div>
+<form method="get" class="flex flex-wrap gap-2 mb-3 text-sm"><input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+  <select name="view" class="pd-input w-auto"><option value="day" {% if view == "day" %}selected{% endif %}>Day</option><option value="week" {% if view == "week" %}selected{% endif %}>Week</option><option value="list" {% if view == "list" %}selected{% endif %}>List</option></select>
+  <select name="practitioner" class="pd-input w-auto"><option value="">All practitioners</option>{% for p in practitioners %}<option value="{{ p.public_id }}" {% if filters.practitioner == p.public_id|stringformat:'s' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  <select name="room" class="pd-input w-auto"><option value="">All rooms</option>{% for r in rooms %}<option value="{{ r.public_id }}">{{ r }}</option>{% endfor %}</select>
+  <select name="visit" class="pd-input w-auto"><option value="">All visit types</option><option value="in_person">In person</option><option value="virtual">Virtual</option><option value="phone">Phone</option></select>
+  <button class="pd-btn-secondary">Filter</button>
+  <a class="pd-btn-secondary" href="{% url 'calendar-print' %}?date={{ day|date:'Y-m-d' }}">Print day</a><a class="pd-btn-secondary" href="{% url 'calendar-block' %}">Block time</a>
+</form>
+<div class="grid gap-3 {% if view == 'week' %}md:grid-cols-7{% endif %}">
+{% for d, appts in by_day.items %}
+<section class="pd-card p-3"><h2 class="font-semibold text-sm mb-2">{{ d|date:"D j M" }}</h2>
+  <ul class="space-y-2">{% for a in appts %}
+    <li class="rounded-lg border border-slate-200 p-2 text-sm" draggable="true" data-move-url="{% url 'booking-move' a.public_id %}">
+      <a href="{% url 'booking-detail' a.public_id %}" class="block"><strong>{{ a.starts_at|time:"H:i" }}</strong> {{ a.patient.full_name }}</a>
+      <span class="text-xs">{{ a.service }} · {{ a.practitioner }}{% if a.room %} · {{ a.room }}{% endif %} · <span class="pd-badge bg-slate-100">{{ a.get_status_display }}</span>{% if a.visit_type == "virtual" %} <span class="pd-badge bg-sky-100">Video</span>{% endif %}</span>
+      <a class="text-xs underline" href="{% url 'booking-move' a.public_id %}">Move</a></li>
+  {% empty %}<li class="text-xs text-slate-500">Nothing booked.</li>{% endfor %}</ul>
+  {% for b in blocks %}{% if b.starts_at|date:"Y-m-d" == d|date:"Y-m-d" %}<p class="text-xs mt-2 text-slate-500">Blocked {{ b.starts_at|time:"H:i" }}–{{ b.ends_at|time:"H:i" }} {{ b.reason }}{% if b.practitioner %} ({{ b.practitioner }}){% endif %}</p>{% endif %}{% endfor %}
+</section>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Preview import{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-2">{{ ok_count }} rows ready{% if errors %}, {{ errors|length }} with problems{% endif %}</h1>
+<table class="pd-card text-sm mb-3"><tr>{% for k in mapping %}<th class="p-1 text-left">{{ k }}</th>{% endfor %}</tr>{% for r in ok %}<tr>{% for k in mapping %}<td class="p-1">{% for kk, v in r.items %}{% if kk == k %}{{ v }}{% endif %}{% endfor %}</td>{% endfor %}</tr>{% endfor %}</table>
+{% if errors %}<details class="pd-card text-sm mb-3"><summary>Rows that will be skipped</summary><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></details>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="step" value="import">{% for k, v in mapping.items %}<input type="hidden" name="map_{{ k }}" value="{{ v }}">{% endfor %}<button class="pd-btn">Import {{ ok_count }} patients</button></form>
+{% endblock %}

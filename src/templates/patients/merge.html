@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Merge files{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-3">Merge a duplicate into {{ keep.full_name }} ({{ keep.file_number }})</h1>
+{% if other %}
+<div class="grid gap-4 md:grid-cols-2 mb-4">
+{% for p in keep|make_list|slice:":0" %}{% endfor %}
+<section class="pd-card text-sm"><h2 class="font-semibold">Keep</h2><p>{{ keep.full_name }} · {{ keep.date_of_birth }} · {{ keep.mobile }} · {{ keep.email }} · {{ keep.file_number }}</p></section>
+<section class="pd-card text-sm"><h2 class="font-semibold">Merge in</h2><p>{{ other.full_name }} · {{ other.date_of_birth }} · {{ other.mobile }} · {{ other.email }} · {{ other.file_number }}</p></section>
+</div>
+<form method="post" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="other" value="{{ other.public_id }}">
+  <label class="block text-sm">Reason<input name="reason" class="pd-input" required></label><button class="pd-btn">Merge (can be undone)</button></form>
+{% else %}
+<ul class="pd-card text-sm">{% for c in candidates %}<li><a class="underline" href="?other={{ c.public_id }}">{{ c.full_name }} · {{ c.date_of_birth }} · {{ c.file_number }}</a></li>{% empty %}<li>No likely duplicates found.</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

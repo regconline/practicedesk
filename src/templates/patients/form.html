@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-2xl pd-card space-y-4">{% csrf_token %}
+  <h1 class="text-xl font-semibold">{{ title }}</h1>
+  {% if duplicates %}<div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm" role="alert"><p class="font-medium">Possible existing file{{ duplicates|pluralize }}:</p>
+    <ul>{% for d in duplicates %}<li><a class="underline" href="{% url 'patient-file' d.public_id %}">{{ d.full_name }}, born {{ d.date_of_birth|date:"j M Y" }}, file {{ d.file_number }}</a></li>{% endfor %}</ul>
+    <label class="flex gap-2 mt-2"><input type="checkbox" name="create_anyway" value="yes"> This is a different person; create a new file</label></div>{% endif %}
+  {% include "includes/fields.html" %}<button class="pd-btn">Save</button></form>
+{% endblock %}

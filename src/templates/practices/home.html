@@ -2,29 +2,20 @@
 {% block title %}Home{% endblock %}
 {% block content %}
 <h1 class="text-2xl font-semibold">{{ practice.name }}</h1>
-<p class="text-sm text-slate-600 mb-6">You're signed in as {{ user.full_name }} · {{ membership.get_role_display }}</p>
-<div class="grid gap-4 md:grid-cols-3">
-  <section class="rounded-2xl bg-white border border-slate-200 p-5">
-    <h2 class="font-semibold">Plan</h2>
-    <p class="text-sm text-slate-700 mt-1">{{ plan.name }} · {{ practice.get_status_display }}{% if practice.trial_ends_on %} until {{ practice.trial_ends_on|date:"j M Y" }}{% endif %}</p>
-    <p class="text-sm text-slate-700">Practitioners: {{ seats.practitioners }}{% if plan.max_practitioners %} of {{ plan.max_practitioners }}{% endif %}</p>
-    <p class="text-sm text-slate-700">Other staff: {{ seats.others }}{% if plan.max_other_staff is not None %} of {{ plan.max_other_staff }}{% endif %}</p>
-  </section>
-  {% if "staff.manage" in caps %}
-  <a href="{% url 'staff-list' %}" class="rounded-2xl bg-white border border-slate-200 p-5 hover:border-teal-600">
-    <h2 class="font-semibold">Staff and roles</h2>
-    <p class="text-sm text-slate-700 mt-1">Invite people, change roles, remove access.</p>
-  </a>
-  {% endif %}
-  {% if "audit.view" in caps %}
-  <a href="{% url 'audit-log' %}" class="rounded-2xl bg-white border border-slate-200 p-5 hover:border-teal-600">
-    <h2 class="font-semibold">Audit log</h2>
-    <p class="text-sm text-slate-700 mt-1">Who did what, and when. Search and export.</p>
-  </a>
-  {% endif %}
-  <a href="{% url 'account-security' %}" class="rounded-2xl bg-white border border-slate-200 p-5 hover:border-teal-600">
-    <h2 class="font-semibold">My account</h2>
-    <p class="text-sm text-slate-700 mt-1">Passkeys, authenticator app, devices and sessions.</p>
-  </a>
+<p class="text-sm text-slate-600 mb-5">{{ user.full_name }} · {{ membership.get_role_display }} · {% now "l j F" %}</p>
+{% if n.next_patient %}<a href="{% url 'patient-file' n.next_patient.patient.public_id %}" class="block pd-card mb-4 hover:border-[#5B2A86]"><span class="text-sm text-slate-600">Next patient</span><span class="block text-lg font-semibold">{{ n.next_patient.starts_at|time:"H:i" }} · {{ n.next_patient.patient.full_name }}</span></a>{% endif %}
+<div class="grid gap-3 grid-cols-2 md:grid-cols-4">
+  {% if n.requests is not None %}<a class="pd-card" href="{% url 'booking-inbox' %}"><span class="text-3xl font-semibold">{{ n.requests }}</span><span class="block text-sm">New requests</span></a>
+  <a class="pd-card" href="{% url 'reception' %}"><span class="text-3xl font-semibold">{{ n.today }}</span><span class="block text-sm">Visits today</span></a>
+  <a class="pd-card" href="{% url 'reception' %}"><span class="text-3xl font-semibold">{{ n.arrived }}</span><span class="block text-sm">Arrived</span></a>
+  <a class="pd-card" href="{% url 'reception' %}"><span class="text-3xl font-semibold">{{ n.missing_details }}</span><span class="block text-sm">Missing contact details</span></a>{% endif %}
+  {% if n.waiting_room is not None %}<a class="pd-card" href="{% url 'reception' %}"><span class="text-3xl font-semibold">{{ n.waiting_room }}</span><span class="block text-sm">In waiting room</span></a>
+  <a class="pd-card" href="{% url 'clinical-inbox' %}"><span class="text-3xl font-semibold">{{ n.unsigned_notes }}</span><span class="block text-sm">Unsigned notes</span></a>
+  <a class="pd-card" href="{% url 'clinical-inbox' %}"><span class="text-3xl font-semibold">{{ n.results_to_review }}</span><span class="block text-sm">Results to review</span></a>{% endif %}
+  <a class="pd-card" href="{% url 'tasks' %}"><span class="text-3xl font-semibold">{{ n.tasks_due }}</span><span class="block text-sm">Tasks due</span></a>
+  {% if n.income_today is not None %}<a class="pd-card" href="{% url 'cash-up' %}"><span class="text-3xl font-semibold">R{{ n.income_today }}</span><span class="block text-sm">Received today</span></a>
+  <a class="pd-card" href="{% url 'ageing' %}"><span class="text-3xl font-semibold">R{{ n.unpaid }}</span><span class="block text-sm">Unpaid</span></a>
+  <a class="pd-card" href="{% url 'reports' %}"><span class="text-3xl font-semibold">{{ n.no_shows }}</span><span class="block text-sm">No-shows (30 days)</span></a>{% endif %}
+  {% if n.setup_warnings %}<a class="pd-card border-amber-300" href="{% url 'setup-home' %}"><span class="text-3xl font-semibold">{{ n.setup_warnings }}</span><span class="block text-sm">Setup items before publishing</span></a>{% endif %}
 </div>
 {% endblock %}

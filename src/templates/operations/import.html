@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Import patients{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="max-w-xl pd-card space-y-3">{% csrf_token %}
+  <h1 class="text-xl font-semibold">Import patients from CSV</h1>
+  <p class="text-sm">Export from your old system or spreadsheet as CSV (under 5 MB). You'll map the columns and see a preview first. Old file numbers are kept.</p>
+  <input type="file" name="file" accept=".csv,text/csv" required class="pd-input"><button class="pd-btn">Upload and map columns</button></form>
+<h2 class="text-lg font-semibold mt-6 mb-2">Previous imports</h2>
+<ul class="pd-card text-sm">{% for b in batches %}<li>{{ b.created_at|date:"j M Y H:i" }} · {{ b.filename }} · {{ b.imported_rows }} of {{ b.total_rows }} · {{ b.get_status_display }}
+  {% if b.status == "imported" %}<form method="post" action="{% url 'import-rollback' b.public_id %}" class="inline">{% csrf_token %}<button class="underline">Roll back</button></form>{% endif %}</li>{% empty %}<li>None yet.</li>{% endfor %}</ul>
+{% endblock %}

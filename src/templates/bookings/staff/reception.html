@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reception{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center gap-2 mb-3"><h1 class="text-2xl font-semibold mr-auto">Today</h1><a class="pd-btn" href="{% url 'staff-booking' %}">Walk-in or phone booking</a></div>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 mb-4">
+{% for a in todays %}
+  <div class="p-3 flex flex-col md:flex-row md:items-center gap-2 justify-between text-sm">
+    <span><strong>{{ a.starts_at|time:"H:i" }}</strong> {{ a.patient.full_name }} · {{ a.patient.date_of_birth|date:"j M Y" }} · {{ a.practitioner }} · {{ a.get_status_display }}{% if a.queue %} · <em>{{ a.get_queue_display }}</em>{% endif %}{% if a.payment_status != "paid" and a.status == "completed" %} <span class="pd-badge bg-amber-100">Unpaid</span>{% endif %}</span>
+    <span class="flex flex-wrap gap-2">
+      {% if a.status == "confirmed" %}<a class="pd-btn-secondary" href="{% url 'check-in' a.public_id %}">Check in</a>{% endif %}
+      {% if a.status == "arrived" or a.status == "in_consultation" %}
+      <form method="post" action="{% url 'queue-set' a.public_id %}" class="flex gap-1">{% csrf_token %}<select name="queue" class="pd-input w-auto">{% for v, l in queue_choices %}<option value="{{ v }}" {% if a.queue == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="pd-btn-secondary">Update</button></form>
+      <a class="pd-btn-secondary" href="{% url 'tablet' a.public_id %}">Tablet form</a>{% endif %}
+    </span></div>
+{% empty %}<p class="p-4 text-sm">No visits today.</p>{% endfor %}
+</section>
+<form method="post" action="{% url 'running-late' %}" class="pd-card flex flex-wrap gap-2 items-end">{% csrf_token %}
+  <label class="text-sm">Practitioner<select name="practitioner" class="pd-input">{% for a in todays %}{% ifchanged a.practitioner_id %}<option value="{{ a.practitioner.public_id }}">{{ a.practitioner }}</option>{% endifchanged %}{% endfor %}</select></label>
+  <label class="text-sm">Minutes late<input name="minutes" type="number" min="5" max="240" value="15" class="pd-input"></label>
+  <button class="pd-btn-secondary">Tell later patients</button></form>
+{% endblock %}

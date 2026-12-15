@@ -1,0 +1,9 @@
+{% load static %}<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your details</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body class="bg-slate-50"><main class="mx-auto max-w-lg p-4">
+<form method="post" class="pd-card space-y-3">{% csrf_token %}
+  <h1 class="text-xl font-semibold">Hello {{ p.first_names }}, please check your details</h1>
+  <label class="block text-sm">Mobile<input name="mobile" value="{{ p.mobile }}" class="pd-input" inputmode="tel"></label>
+  <label class="block text-sm">Email<input name="email" value="{{ p.email }}" class="pd-input" type="email"></label>
+  <label class="block text-sm">Home address<textarea name="address" rows="2" class="pd-input">{{ p.address }}</textarea></label>
+  <label class="block text-sm">Emergency contact<input name="emergency_contact" value="{{ p.emergency_contact }}" class="pd-input"></label>
+  <button class="pd-btn w-full">Done, hand back to reception</button></form></main></body></html>

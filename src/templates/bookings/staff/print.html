@@ -1,0 +1,5 @@
+<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><title>Day list {{ day }}</title></head>
+<body style="font-family:sans-serif"><h1>{{ practice.name }} · {{ day|date:"l j F Y" }}</h1>
+<p>Printed {% now "j M Y H:i" %}. Confidential: keep at reception and shred after use.</p>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>Time</th><th>Patient</th><th>Born</th><th>File</th><th>Practitioner</th><th>Service</th><th>Phone</th><th>Status</th></tr>
+{% for a in appts %}<tr><td>{{ a.starts_at|time:"H:i" }}</td><td>{{ a.patient.full_name }}</td><td>{{ a.patient.date_of_birth|date:"j M Y" }}</td><td>{{ a.patient.file_number }}</td><td>{{ a.practitioner }}</td><td>{{ a.service }}</td><td>{{ a.patient.mobile }}</td><td>{{ a.get_status_display }}</td></tr>{% endfor %}</table></body></html>

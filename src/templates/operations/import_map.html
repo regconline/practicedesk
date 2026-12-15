@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Map columns{% endblock %}
+{% block content %}
+<form method="post" class="max-w-xl pd-card space-y-3">{% csrf_token %}<input type="hidden" name="step" value="preview">
+  <h1 class="text-xl font-semibold">Match your columns ({{ count }} rows)</h1>
+  {% for f in fields %}<label class="block text-sm">{{ f|capfirst }}<select name="map_{{ f }}" class="pd-input"><option value="">— not in my file —</option>{% for h in headers %}<option value="{{ h }}" {% for k, v in guess.items %}{% if k == f and v == h %}selected{% endif %}{% endfor %}>{{ h }}</option>{% endfor %}</select></label>{% endfor %}
+  <button class="pd-btn">Preview</button></form>
+{% endblock %}

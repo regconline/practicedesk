@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Move booking{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-lg pd-card space-y-3">{% csrf_token %}<input type="hidden" name="confirmed" value="yes">
+  <h1 class="text-xl font-semibold">Move {{ appt.patient.full_name }}'s visit</h1>
+  <p class="text-sm">Now: {{ appt.starts_at|date:"D j M H:i" }} with {{ appt.practitioner }}</p>
+  <label class="block text-sm">New time<input type="datetime-local" name="starts_at" value="{{ proposed }}" class="pd-input" required></label>
+  <label class="block text-sm">Practitioner<select name="practitioner" class="pd-input">{% for p in practitioners %}<option value="{{ p.public_id }}" {% if p.pk == appt.practitioner_id %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+  <label class="flex gap-2 text-sm"><input type="checkbox" name="notify" checked> Send the patient a message about the change</label>
+  <button class="pd-btn">Confirm move</button></form>
+{% endblock %}

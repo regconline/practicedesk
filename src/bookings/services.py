@@ -125,7 +125,7 @@ def create_request(
     **fields: Any,
 ) -> tuple[Appointment, str]:
     """Hold the slot and create a request. Raises SlotTaken if someone else got it first."""
-    if practice.bookings_paused and source == Appointment.Source.ONLINE:
+    if not practice.accepts_online_bookings and source == Appointment.Source.ONLINE:
         raise ValidationError("This practice isn't taking online bookings right now.")
     if not service.offers(visit_type if visit_type != "phone" else "in_person") and source == Appointment.Source.ONLINE:
         raise ValidationError("That service isn't offered for this visit type.")
@@ -133,6 +133,8 @@ def create_request(
         raise ValidationError("This practitioner can't take online bookings yet.")
     raw, token_hash = _token()
     end = start + timedelta(minutes=service.duration_minutes)
+    if blocked(practitioner, start, end):
+        raise SlotTaken("The practitioner is unavailable then (blocked time or leave).")
     hold = min(add_working_hours(practitioner, timezone.now(), practice.hold_hours), start)
     try:
         with transaction.atomic():
@@ -212,6 +214,10 @@ def confirm(
     appt.hold_expires_at = None
     transition(appt, S.CONFIRMED, user=user)
     notify_patient(appt, "confirmed", "your booking is confirmed", _reissue_token(appt))
+    if appt.visit_type == "virtual":
+        from telehealth.views import create_session
+
+        create_session(appt)
 
 
 @transaction.atomic
@@ -239,6 +245,8 @@ def propose_time(appt: Appointment, user: User, new_start: datetime) -> None:
     """Move the request to another time. The patient accepts through the manage link; staff then confirm."""
     old = appt.starts_at
     length = appt.ends_at - appt.starts_at
+    if blocked(appt.practitioner, new_start, new_start + length):
+        raise SlotTaken("The practitioner is unavailable then (blocked time or leave).")
     appt.starts_at, appt.ends_at = new_start, new_start + length
     try:
         with transaction.atomic():
@@ -261,6 +269,17 @@ def propose_time(appt: Appointment, user: User, new_start: datetime) -> None:
 
 
 @transaction.atomic
+def blocked(practitioner: PractitionerProfile, start: datetime, end: datetime) -> bool:
+    """Leave, breaks and closures block staff bookings too. Overlapping appointments are stopped by the database."""
+    from django.db.models import Q
+
+    from practices.models import TimeOff
+
+    return TimeOff.objects.filter(
+        Q(practitioner=practitioner) | Q(practitioner__isnull=True), starts_at__lt=end, ends_at__gt=start
+    ).exists()
+
+
 def reschedule(
     appt: Appointment,
     user: User,
@@ -272,6 +291,8 @@ def reschedule(
     """Staff move a booking (e.g. drag in the calendar). Kept as an event with the old time."""
     old = appt.starts_at
     length = appt.ends_at - appt.starts_at
+    if blocked(practitioner or appt.practitioner, new_start, new_start + length):
+        raise SlotTaken("The practitioner is unavailable then (blocked time or leave).")
     appt.starts_at, appt.ends_at = new_start, new_start + length
     if practitioner is not None:
         appt.practitioner = practitioner

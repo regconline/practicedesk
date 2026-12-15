@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Check in{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-lg pd-card space-y-3">{% csrf_token %}
+  <h1 class="text-xl font-semibold">Check in {{ appt.patient.full_name }}</h1>
+  <p class="text-sm">Born {{ appt.patient.date_of_birth|date:"j M Y" }} · File {{ appt.patient.file_number }} · {{ appt.starts_at|time:"H:i" }}</p>
+  {% include "includes/fields.html" %}<button class="pd-btn">Check in</button></form>
+{% endblock %}

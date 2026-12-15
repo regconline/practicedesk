@@ -13,6 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from audit.services import record
+from core.access import member_with
 from core.forms import limit_choices
 from platform_admin.models import LegalDocument
 from practices import setup
@@ -28,15 +29,12 @@ from practices.models import (
 )
 from staff.models import Membership
 from staff.permissions import Cap, Role
-from staff.services import require
 
 SETUP_CAP = Cap.SECURITY_SETTINGS  # owners, and managers who may manage staff and settings
 
 
 def _ctx(request: HttpRequest) -> tuple[Membership, Practice]:
-    m = getattr(request, "membership", None)
-    require(m, SETUP_CAP, action="setup.open")
-    assert m is not None
+    m = member_with(request, SETUP_CAP, action="setup.open")
     return m, Practice.objects.select_related("plan").get(pk=m.practice_id)
 
 

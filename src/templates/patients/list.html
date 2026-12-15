@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-baseline justify-between gap-2 mb-3"><h1 class="text-2xl font-semibold">Patients</h1><a class="pd-btn" href="{% url 'patient-new' %}">New patient</a></div>
+<form method="get" class="pd-card flex gap-2 mb-4" role="search"><label class="sr-only" for="q">Search</label>
+  <input id="q" name="q" value="{{ q }}" placeholder="Name, date of birth (YYYY-MM-DD), phone, file number or ID number" class="pd-input flex-1" autofocus>
+  <button class="pd-btn">Search</button></form>
+{% if q %}
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100">
+  {% for p in results %}<a href="{% url 'patient-file' p.public_id %}" class="block p-4 hover:bg-slate-50"><strong>{{ p.full_name }}</strong> · born {{ p.date_of_birth|date:"j M Y" }} · File {{ p.file_number }}{% if p.legacy_file_number %} (old {{ p.legacy_file_number }}){% endif %}</a>
+  {% empty %}<p class="p-4 text-sm">No matching files. <a class="underline" href="{% url 'patient-new' %}">Create one</a>.</p>{% endfor %}
+</section>{% endif %}
+<p class="mt-4 text-sm"><a class="underline" href="{% url 'import-patients' %}">Import patients from a spreadsheet (CSV)</a></p>
+{% endblock %}
