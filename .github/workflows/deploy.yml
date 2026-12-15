@@ -1,4 +1,5 @@
-# Deploys with GitHub OpenID Connect to Azure: no stored passwords. Enabled in Phase 1.
+# Deploys with GitHub OpenID Connect to Azure: no stored passwords or secrets in GitHub.
+# Needs the environment variables printed by infra/bootstrap/azure-bootstrap.sh.
 name: Deploy
 on:
   workflow_dispatch:
@@ -6,30 +7,89 @@ on:
       environment:
         type: choice
         options: [staging, production]
+        default: staging
 permissions:
   id-token: write
   contents: read
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      KV: ${{ vars.AZURE_KEY_VAULT_NAME }}
+      ENV_NAME: ${{ inputs.environment }}
+      PRIMARY_HOST: ${{ vars.PRIMARY_HOST }}
     steps:
+      - name: Check configuration
+        run: |
+          for v in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP AZURE_KEY_VAULT_NAME; do
+            if [ -z "$(eval echo \"\${$v:-}\")" ]; then echo "::error::GitHub environment variable $v is missing. Run infra/bootstrap/azure-bootstrap.sh."; exit 1; fi
+          done
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          AZURE_KEY_VAULT_NAME: ${{ vars.AZURE_KEY_VAULT_NAME }}
       - uses: actions/checkout@v4
       - uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Provision infrastructure
-        run: >
-          az deployment group create --resource-group ${{ vars.AZURE_RESOURCE_GROUP }}
-          --template-file infra/bicep/main.bicep --parameters environment=${{ inputs.environment }}
+
+      - name: "Pass 1: network, database, storage, registry"
+        id: infra
+        run: |
+          out=$(az deployment group create --resource-group "$RG" --name "pd-infra-${{ github.run_number }}" \
+            --template-file infra/bicep/main.bicep \
+            --parameters environment="$ENV_NAME" keyVaultName="$KV" deployApps=false primaryHost="$PRIMARY_HOST" \
+            --query properties.outputs -o json)
+          echo "acr=$(echo "$out" | jq -r .registryName.value)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push image
+        id: image
         run: |
-          az acr login --name ${{ vars.ACR_NAME }}
-          docker build -t ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }} .
-          docker push ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }}
-      - name: Run migrations job, then roll out
+          ACR="${{ steps.infra.outputs.acr }}"
+          TAG="$ACR.azurecr.io/practicedesk:${{ github.sha }}"
+          az acr login --name "$ACR"
+          docker build --pull -t "$TAG" .
+          docker push "$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: "Pass 2: jobs on the new image, web app unchanged"
         run: |
-          az containerapp job start --name pd-${{ inputs.environment }}-migrate --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} --image ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }}
-          az containerapp update --name pd-${{ inputs.environment }}-web --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} --image ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }}
+          CURRENT=$(az containerapp show -g "$RG" -n "pd-$ENV_NAME-web" --query "properties.template.containers[0].image" -o tsv 2>/dev/null || true)
+          az deployment group create --resource-group "$RG" --name "pd-apps-${{ github.run_number }}" \
+            --template-file infra/bicep/main.bicep \
+            --parameters environment="$ENV_NAME" keyVaultName="$KV" deployApps=true primaryHost="$PRIMARY_HOST" \
+              image="${{ steps.image.outputs.tag }}" webImage="${CURRENT:-${{ steps.image.outputs.tag }}}" \
+            --output none
+
+      - name: Migrate database (stops the release if it fails)
+        run: |
+          EXEC=$(az containerapp job start -g "$RG" -n "pd-$ENV_NAME-migrate" --image "${{ steps.image.outputs.tag }}" --query name -o tsv)
+          echo "Migration run: $EXEC"
+          for _ in $(seq 1 90); do
+            STATUS=$(az containerapp job execution show -g "$RG" -n "pd-$ENV_NAME-migrate" --job-execution-name "$EXEC" --query properties.status -o tsv)
+            case "$STATUS" in
+              Succeeded) echo "Migrations succeeded"; exit 0 ;;
+              Failed|Stopped|Degraded) echo "::error::Migrations $STATUS. The web app was not changed. See the job logs in Log Analytics."; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Migrations timed out"; exit 1
+
+      - name: Roll out web app
+        run: |
+          az containerapp update -g "$RG" -n "pd-$ENV_NAME-web" --image "${{ steps.image.outputs.tag }}" --output none
+          FQDN=$(az containerapp show -g "$RG" -n "pd-$ENV_NAME-web" --query properties.configuration.ingress.fqdn -o tsv)
+          for _ in $(seq 1 30); do
+            if curl -fsS "https://$FQDN/healthz" >/dev/null; then echo "Live: https://$FQDN"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The new version did not pass its health check"; exit 1
