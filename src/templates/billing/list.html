@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center gap-2 mb-3"><h1 class="text-2xl font-semibold mr-auto">Invoices</h1>
+  <a class="pd-btn-secondary" href="{% url 'cash-up' %}">Cash-up</a>{% if "billing.all" in caps %}<a class="pd-btn-secondary" href="{% url 'ageing' %}">Ageing</a><a class="pd-btn-secondary" href="{% url 'claims-csv' %}">Export claims (CSV)</a><a class="pd-btn-secondary" href="{% url 'billing-items' %}">Codes and prices</a>{% endif %}
+  {% if "subscription.manage" in caps %}<a class="pd-btn-secondary" href="{% url 'banking' %}">Banking details</a><a class="pd-btn-secondary" href="{% url 'gateways' %}">Online payments</a>{% endif %}</div>
+<form method="get" class="flex gap-2 mb-3 text-sm"><select name="status" class="pd-input w-auto"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+  <label class="flex items-center gap-1"><input type="checkbox" name="claims" value="1"> Medical aid only</label><button class="pd-btn-secondary">Filter</button></form>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100">
+{% for i in invoices %}<a href="{% url 'invoice-detail' i.public_id %}" class="flex flex-wrap justify-between gap-2 p-3 text-sm hover:bg-slate-50">
+  <span><strong>{{ i.number|default:"Draft" }}</strong> · {{ i.patient.full_name }} · {{ i.service_date|date:"j M Y" }}{% if i.kind == "quote" %} · quote{% endif %}</span>
+  <span>R{{ i.total }} · balance R{{ i.balance }} · {{ i.get_status_display }}{% if i.bill_medical_aid %} · claim: {{ i.get_claim_status_display }}{% endif %}</span></a>
+{% empty %}<p class="p-4 text-sm">No invoices yet. Create one from a visit or a patient's file.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Ageing{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-3">Unpaid balances by age</h1>
+<div class="grid grid-cols-3 md:grid-cols-6 gap-2 mb-4">{% for k, v in buckets.items %}<div class="pd-card"><span class="text-xs">{{ k }} days</span><span class="block font-semibold">R{{ v }}</span></div>{% endfor %}<div class="pd-card"><span class="text-xs">Total</span><span class="block font-semibold">R{{ total }}</span></div></div>
+<form method="post">{% csrf_token %}<table class="pd-card w-full text-sm mb-3"><tr class="text-left"><th></th><th>Invoice</th><th>Patient</th><th>Age</th><th class="text-right">Balance</th></tr>
+{% for inv, bucket, age in rows %}<tr><td><input type="checkbox" name="invoice" value="{{ inv.public_id }}" aria-label="Select {{ inv.number }}"></td><td><a class="underline" href="{% url 'invoice-detail' inv.public_id %}">{{ inv.number }}</a></td><td>{{ inv.patient.full_name }}</td><td>{{ age }} days</td><td class="text-right">R{{ inv.balance }}</td></tr>{% empty %}<tr><td colspan="5">Nothing outstanding.</td></tr>{% endfor %}</table>
+<button class="pd-btn-secondary">Send polite reminders (no clinical details)</button></form>
+{% endblock %}

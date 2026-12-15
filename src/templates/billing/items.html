@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Codes and prices{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-1">Your codes and prices</h1><p class="text-sm mb-3">Use your own codes. PracticeDesk doesn't ship copyrighted tariff codes.</p>
+<table class="pd-card w-full text-sm mb-3"><tr class="text-left"><th>Code</th><th>Description</th><th>Type</th><th class="text-right">Price</th></tr>{% for i in items %}<tr><td>{{ i.code }}</td><td>{{ i.description }}</td><td>{{ i.get_kind_display }}</td><td class="text-right">R{{ i.price }}{% if not i.is_active %} (off){% endif %}</td></tr>{% empty %}<tr><td colspan="4">None yet.</td></tr>{% endfor %}</table>
+<form method="post" class="pd-card grid gap-2 md:grid-cols-5 text-sm">{% csrf_token %}<input name="code" placeholder="Code" class="pd-input" required><input name="description" placeholder="Description" class="pd-input md:col-span-2" required><input name="price" placeholder="Price" class="pd-input" required>
+  <select name="kind" class="pd-input"><option value="service">Service</option><option value="procedure">Procedure</option><option value="material">Material</option></select><label class="flex gap-2"><input type="checkbox" name="is_active" checked> Active</label><button class="pd-btn-secondary">Save</button></form>
+{% endblock %}

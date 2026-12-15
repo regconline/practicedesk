@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Online payments{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg space-y-4">
+<section class="pd-card text-sm"><h1 class="text-xl font-semibold mb-2">Online card payments</h1><p>Payments go to your practice's own account. PracticeDesk never sees card numbers.</p>
+  <ul class="mt-2">{% for a in accounts %}<li>{{ a.get_provider_display }}: {% if a.is_active %}Connected{% else %}Off{% endif %} since {{ a.connected_at|date:"j M Y" }}</li>{% empty %}<li>Not connected.</li>{% endfor %}</ul></section>
+<form method="post" class="pd-card space-y-2 text-sm">{% csrf_token %}
+  <label class="block">Provider<select name="provider" class="pd-input"><option value="paystack">Paystack</option><option value="yoco">Yoco</option></select></label>
+  <label class="block">Secret key<input name="secret_key" class="pd-input" autocomplete="off" required></label>
+  <label class="block">Webhook signing secret (Yoco)<input name="webhook_secret" class="pd-input" autocomplete="off"></label>
+  <p class="text-xs">Set your provider's webhook to {{ request.scheme }}://{{ request.get_host }}/webhooks/paystack/ or /webhooks/yoco/.</p>
+  <button class="pd-btn">Connect</button></form></div>
+{% endblock %}

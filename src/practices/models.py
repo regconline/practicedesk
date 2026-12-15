@@ -97,10 +97,20 @@ class Practice(models.Model):
     extra_questions = models.JSONField(default=list, blank=True, help_text="Up to 5 extra booking questions.")
     holiday_message = models.CharField(max_length=200, blank=True)
     bookings_paused = models.BooleanField(default=False)
+
     published_at = models.DateTimeField(null=True, blank=True)
     noindex = models.BooleanField(default=True, help_text="Only a RegC admin can change this.")
     setup_progress = models.JSONField(default=dict, blank=True, editable=False)
     terms_accepted = models.JSONField(default=dict, blank=True, editable=False)
+
+    # ---- Billing ----
+    vat_registered = models.BooleanField(default=False)
+    vat_number = models.CharField(max_length=20, blank=True)
+    vat_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, default=15)
+    invoice_due_days = models.PositiveSmallIntegerField(default=0)
+    retention_extra_years = models.PositiveSmallIntegerField(
+        default=0, help_text="Keep records longer than the minimum."
+    )
 
     # Tenant router: a Group client can later move to its own database alias.
     db_alias = models.CharField(max_length=40, default="default", editable=False)
@@ -115,6 +125,11 @@ class Practice(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def accepts_online_bookings(self) -> bool:
+        """Paused by the practice, or by an unpaid RegC bill (records and export stay available)."""
+        return not self.bookings_paused and self.status not in (self.Status.PAUSED, self.Status.CANCELLED)
 
     @property
     def shows_powered_by(self) -> bool:

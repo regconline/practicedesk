@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Statement{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-1">Statement · {{ patient.full_name }}</h1><p class="text-sm mb-3">Born {{ patient.date_of_birth|date:"j M Y" }} · file {{ patient.file_number }} · owes <strong>R{{ owed }}</strong> · credit on account R{{ credit }}</p>
+<table class="pd-card w-full text-sm mb-3"><tr class="text-left"><th>Date</th><th>Item</th><th class="text-right">Amount</th><th class="text-right">Balance</th></tr>
+{% for i in invoices %}<tr><td>{{ i.issued_at|date:"j M Y" }}</td><td><a class="underline" href="{% url 'invoice-detail' i.public_id %}">{{ i.number }}</a></td><td class="text-right">{{ i.total }}</td><td class="text-right">{{ i.balance }}</td></tr>{% endfor %}
+{% for p in payments %}<tr><td>{{ p.received_at|date:"j M Y" }}</td><td>{% if p.is_refund %}Refund{% else %}Payment{% endif %} {{ p.get_method_display }} {{ p.receipt_number }}</td><td class="text-right">{{ p.amount }}</td><td></td></tr>{% endfor %}</table>
+{% if credit > 0 and "billing.all" in caps %}<form method="post" class="pd-card flex flex-wrap gap-2 items-end">{% csrf_token %}<input type="hidden" name="action" value="refund">
+  <select name="method" class="pd-input w-auto">{% for v, l in methods %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select><input name="amount" value="{{ credit }}" class="pd-input w-auto"><input name="reason" placeholder="Reason" class="pd-input w-auto" required><button class="pd-btn-secondary">Refund credit</button></form>{% endif %}
+{% endblock %}

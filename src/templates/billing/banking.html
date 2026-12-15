@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Banking details{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-lg pd-card space-y-3">{% csrf_token %}<h1 class="text-xl font-semibold">Banking details for invoices</h1>
+  <p class="text-sm">Shown only on invoices you send or download. Every change alerts the owner.</p>
+  <label class="block text-sm">Bank<input name="bank_name" value="{{ current.bank_name }}" class="pd-input" required></label>
+  <label class="block text-sm">Account holder<input name="account_holder" value="{{ current.account_holder }}" class="pd-input" required></label>
+  <label class="block text-sm">Account number<input name="account_number" value="{{ current.account_number }}" class="pd-input" required autocomplete="off"></label>
+  <label class="block text-sm">Branch code<input name="branch_code" value="{{ current.branch_code }}" class="pd-input" required></label><button class="pd-btn">Save</button></form>
+{% endblock %}

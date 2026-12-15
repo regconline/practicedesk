@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Invoice{% endblock %}
+{% block content %}
+<div class="pd-card mb-3 flex flex-wrap justify-between gap-2"><div><h1 class="text-xl font-semibold">{% if inv.kind == "quote" %}Quote{% else %}Invoice{% endif %} {{ inv.number|default:"(draft)" }}</h1>
+  <p class="text-sm">{{ inv.patient.full_name }} · born {{ inv.patient.date_of_birth|date:"j M Y" }} · file {{ inv.patient.file_number }} · service {{ inv.service_date|date:"j M Y" }}</p></div>
+  <div class="text-right"><p class="text-2xl font-semibold">R{{ inv.total }}</p><p class="text-sm">Paid R{{ inv.paid }} · credited R{{ inv.credited }} · <strong>balance R{{ inv.balance }}</strong> · {{ inv.get_status_display }}</p></div></div>
+<div class="grid gap-4 md:grid-cols-3">
+<section class="md:col-span-2 space-y-4">
+  <table class="pd-card w-full text-sm"><tr class="text-left"><th>Code</th><th>Description</th><th>ICD-10</th><th>Qty</th><th>Price</th><th>Disc.</th><th class="text-right">Amount</th></tr>
+    {% for l in lines %}<tr><td>{{ l.code }}</td><td>{{ l.description }}</td><td>{{ l.icd10 }}</td><td>{{ l.quantity }}</td><td>{{ l.unit_price }}</td><td>{{ l.discount }}</td><td class="text-right">{{ l.line_total }}</td></tr>{% endfor %}
+    <tr><td colspan="6" class="text-right">Subtotal</td><td class="text-right">{{ inv.subtotal }}</td></tr>{% if inv.vat %}<tr><td colspan="6" class="text-right">VAT {{ inv.vat_rate }}%</td><td class="text-right">{{ inv.vat }}</td></tr>{% endif %}
+    <tr><td colspan="6" class="text-right font-semibold">Total</td><td class="text-right font-semibold">{{ inv.total }}</td></tr></table>
+  {% if not inv.is_locked %}
+  <form method="post" class="pd-card grid gap-2 md:grid-cols-6 text-sm">{% csrf_token %}<input type="hidden" name="action" value="line">
+    <select name="item" class="pd-input md:col-span-2"><option value="">Custom line…</option>{% for it in items %}<option value="{{ it.public_id }}">{{ it.code }} {{ it.description }} R{{ it.price }}</option>{% endfor %}</select>
+    <input name="code" placeholder="Code" class="pd-input"><input name="description" placeholder="Description" class="pd-input md:col-span-2"><input name="icd10" placeholder="ICD-10" class="pd-input">
+    <input name="quantity" value="1" class="pd-input"><input name="unit_price" placeholder="Price" class="pd-input"><input name="discount" placeholder="Discount" class="pd-input"><button class="pd-btn-secondary">Add line</button></form>
+  <form method="post" class="pd-card grid gap-2 md:grid-cols-3 text-sm">{% csrf_token %}<input type="hidden" name="action" value="medical_aid">
+    <label class="flex gap-2 md:col-span-3"><input type="checkbox" name="bill_medical_aid" {% if inv.bill_medical_aid %}checked{% endif %}> Bill to medical aid (claim-ready)</label>
+    <input name="scheme_name" value="{{ inv.scheme_name }}" placeholder="Scheme" class="pd-input"><input name="scheme_plan" value="{{ inv.scheme_plan }}" placeholder="Plan" class="pd-input"><input name="membership_number" value="{{ inv.membership_number }}" placeholder="Membership number" class="pd-input">
+    <input name="dependant_code" value="{{ inv.dependant_code }}" placeholder="Dependant code" class="pd-input"><input name="main_member_name" value="{{ inv.main_member_name }}" placeholder="Main member" class="pd-input"><input name="authorisation_number" value="{{ inv.authorisation_number }}" placeholder="Authorisation" class="pd-input">
+    <input name="icd10_codes" value="{{ inv.icd10_codes }}" placeholder="ICD-10, primary first" class="pd-input"><input name="medical_aid_portion" value="{{ inv.medical_aid_portion }}" placeholder="Expected from scheme" class="pd-input"><button class="pd-btn-secondary">Save</button></form>
+  {% if problems %}<div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm"><p class="font-medium">Before issuing the claim-ready invoice:</p><ul class="list-disc pl-5">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul><p class="text-xs mt-1">This check doesn't guarantee the scheme will pay.</p></div>{% endif %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="issue"><button class="pd-btn">Issue and lock</button></form>
+  {% else %}
+  <p class="flex flex-wrap gap-2"><a class="pd-btn-secondary" href="{% url 'invoice-pdf' inv.public_id %}">Invoice PDF</a>{% if inv.paid %}<a class="pd-btn-secondary" href="{% url 'invoice-pdf' inv.public_id %}?kind=receipt">Receipt PDF</a>{% endif %}{% if inv.bill_medical_aid %}<a class="pd-btn-secondary" href="{% url 'invoice-pdf' inv.public_id %}?kind=claim">Claim-ready PDF</a>{% endif %}<a class="pd-btn-secondary" href="{% url 'statement' inv.patient.public_id %}">Statement</a></p>
+  {% endif %}
+  <section class="pd-card text-sm"><h2 class="font-semibold">Payments and credits</h2><ul>{% for a in allocations %}<li>{{ a.payment.received_at|date:"j M Y H:i" }} · {{ a.payment.get_method_display }} · R{{ a.amount }} · receipt {{ a.payment.receipt_number }}</li>{% endfor %}{% for c in credits %}<li>Credit note {{ c.number }} · R{{ c.amount }} · {{ c.reason }}</li>{% endfor %}</ul></section>
+</section>
+<aside class="space-y-4 text-sm">
+{% if inv.is_locked and inv.kind == "invoice" and inv.balance > 0 %}
+  <form method="post" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="action" value="pay"><h2 class="font-semibold">Record a payment</h2>
+    <select name="method" class="pd-input">{% for v, l in methods %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    <input name="amount" value="{{ inv.balance }}" inputmode="decimal" class="pd-input"><input name="reference" placeholder="Reference (optional)" class="pd-input"><button class="pd-btn w-full">Record</button></form>
+{% endif %}
+{% if inv.is_locked and inv.kind == "invoice" and "billing.all" in caps %}
+  <form method="post" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="action" value="credit"><h2 class="font-semibold">Credit note</h2>
+    <input name="amount" inputmode="decimal" class="pd-input" placeholder="Amount"><input name="reason" class="pd-input" placeholder="Reason" required><button class="pd-btn-secondary w-full">Issue credit note</button></form>
+{% endif %}
+{% if inv.is_locked and inv.bill_medical_aid %}
+  <form method="post" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="action" value="claim"><h2 class="font-semibold">Claim (submitted outside PracticeDesk)</h2>
+    <select name="claim_status" class="pd-input">{% for v, l in claim_statuses %}<option value="{{ v }}" {% if inv.claim_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <input name="claim_reference" value="{{ inv.claim_reference }}" placeholder="Reference" class="pd-input"><input name="scheme_paid" placeholder="Amount the scheme paid" inputmode="decimal" class="pd-input"><input name="claim_notes" value="{{ inv.claim_notes }}" placeholder="Notes" class="pd-input"><button class="pd-btn-secondary w-full">Update claim</button></form>
+  {% if inv.balance > 0 %}<form method="post" class="pd-card">{% csrf_token %}<input type="hidden" name="action" value="move_to_patient"><button class="pd-btn-secondary w-full">Move balance R{{ inv.balance }} to the patient</button></form>{% endif %}
+{% endif %}
+</aside></div>
+{% endblock %}
