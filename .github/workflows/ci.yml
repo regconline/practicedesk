@@ -1,0 +1,69 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pd_app
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: practicedesk
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pd_app" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-secret
+      DB_PASSWORD: ci-only-password
+      DB_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Lint and format
+        run: uv run ruff check src && uv run ruff format --check src
+      - name: Type check
+        run: uv run mypy src
+      - name: Tests (coverage gate 85%)
+        run: uv run pytest
+      - name: Static security scan
+        run: uv run bandit -q -r src -c pyproject.toml
+      - name: Dependency audit
+        run: uv export --no-dev --no-hashes > requirements.txt && uv run pip-audit -r requirements.txt
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t practicedesk:ci .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: practicedesk:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Bicep
+        run: az bicep install && az bicep build --file infra/bicep/main.bicep --stdout > /dev/null

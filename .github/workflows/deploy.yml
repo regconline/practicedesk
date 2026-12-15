@@ -1,0 +1,35 @@
+# Deploys with GitHub OpenID Connect to Azure: no stored passwords. Enabled in Phase 1.
+name: Deploy
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Provision infrastructure
+        run: >
+          az deployment group create --resource-group ${{ vars.AZURE_RESOURCE_GROUP }}
+          --template-file infra/bicep/main.bicep --parameters environment=${{ inputs.environment }}
+      - name: Build and push image
+        run: |
+          az acr login --name ${{ vars.ACR_NAME }}
+          docker build -t ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }} .
+          docker push ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }}
+      - name: Run migrations job, then roll out
+        run: |
+          az containerapp job start --name pd-${{ inputs.environment }}-migrate --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} --image ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }}
+          az containerapp update --name pd-${{ inputs.environment }}-web --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} --image ${{ vars.ACR_NAME }}.azurecr.io/practicedesk:${{ github.sha }}

@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.coverage
+htmlcov/
+staticfiles/
+node_modules/

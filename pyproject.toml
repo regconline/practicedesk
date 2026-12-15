@@ -1,0 +1,69 @@
+[project]
+name = "regc-practicedesk"
+version = "0.0.0"
+description = "RegC PracticeDesk: practice management and telehealth for South African practices"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "django>=5.2,<5.3",
+    "psycopg[binary]>=3.2",
+    "django-allauth[mfa]>=65.0",
+    "djangorestframework>=3.15",
+    "django-htmx>=1.19",
+    "django-storages[azure]>=1.14",
+    "azure-identity>=1.17",
+    "azure-keyvault-keys>=4.9",
+    "cryptography>=43",
+    "argon2-cffi>=23.1",
+    "weasyprint>=62",
+    "pyhanko>=0.25",
+    "gunicorn>=23",
+    "whitenoise>=6.7",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "django-stubs[compatible-mypy]>=5.1",
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "pytest-cov>=6.0",
+    "pytest-playwright>=0.6",
+    "bandit>=1.8",
+    "pip-audit>=2.7",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP", "DJ", "N", "C4", "SIM", "RUF"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"src/tests/**" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+exclude = ["migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["src"]
+testpaths = ["src/tests"]
+addopts = "--strict-markers --cov=src --cov-report=term-missing --cov-fail-under=85"
+
+[tool.coverage.run]
+omit = ["*/migrations/*", "src/manage.py", "src/config/wsgi.py"]
+
+[tool.bandit]
+exclude_dirs = ["src/tests"]
