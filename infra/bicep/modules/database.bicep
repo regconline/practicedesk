@@ -50,4 +50,12 @@ resource minTls 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2024-0
   dependsOn: [requireTls]
 }
 
+// Extensions the app needs must be allow-listed on Azure (btree_gist: no-double-booking constraint).
+resource extensions 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@2024-08-01' = {
+  parent: db
+  name: 'azure.extensions'
+  properties: { value: 'BTREE_GIST', source: 'user-override' }
+  dependsOn: [minTls]
+}
+
 output fqdn string = db.properties.fullyQualifiedDomainName

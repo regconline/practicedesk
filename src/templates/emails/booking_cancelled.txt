@@ -1,0 +1,5 @@
+Hello {{ first_name }},
+
+Your visit at {{ practice.name }} on {{ when|date:"l j F Y \a\t H:i" }} (reference {{ appt.reference }}) was cancelled{% if reason %}: {{ reason }}{% endif %}.
+
+To book again, use the practice's booking page or phone {{ practice.phone|default:"the practice" }}.

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ appt.reference }}{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a class="underline" href="{% url 'booking-inbox' %}">← Requests</a></p>
+<div class="grid gap-4 md:grid-cols-3">
+<section class="pd-card md:col-span-2 space-y-2">
+  <h1 class="text-xl font-semibold">{{ appt.patient.full_name }} <span class="text-sm text-slate-500">· {{ appt.patient.date_of_birth|date:"j M Y" }} · File {{ appt.patient.file_number }}</span></h1>
+  <p><strong>{{ appt.get_status_display }}</strong> · {{ appt.reference }} · {{ appt.service.name }} with {{ appt.practitioner }} · {{ appt.starts_at|date:"l j M Y H:i" }} · {{ appt.get_visit_type_display }}</p>
+  {% if appt.hold_expires_at %}<p class="text-sm">Slot held until {{ appt.hold_expires_at|date:"D j M H:i" }}.</p>{% endif %}
+  <p class="text-sm">{% if appt.is_new_patient %}New patient{% else %}Returning patient{% endif %}{% if appt.booked_by_name %} · booked by {{ appt.booked_by_name }} ({{ appt.booked_by_relationship }}){% endif %} · {{ appt.patient.mobile }} {{ appt.patient.email }}</p>
+  {% if appt.reason %}<p class="text-sm"><strong>Reason:</strong> {{ appt.reason }}</p>{% endif %}
+  {% for q, a in extra.items %}<p class="text-sm"><strong>{{ q }}</strong> {{ a }}</p>{% endfor %}
+  {% if appt.visit_type == "virtual" %}<p class="text-sm">Patient location: {{ appt.patient_location }} · Callback: {{ appt.callback_number }}</p>{% endif %}
+  {% if appt.medical_aid %}<p class="text-sm"><strong>Medical aid:</strong> {{ appt.medical_aid.scheme_name }} {{ appt.medical_aid.plan }} · member no. {{ appt.medical_aid.membership_number }} · dependant {{ appt.medical_aid.dependant_code|default:"—" }}{% if appt.medical_aid.main_member_name %} · main member {{ appt.medical_aid.main_member_name }}{% endif %}</p>
+  <p class="text-xs text-slate-500">Check cover with the scheme yourself. PracticeDesk does not contact schemes.</p>{% endif %}
+  {% if appt.status == "confirmed" %}<p class="text-sm">{% if appt.medical_aid %}Cover: {{ appt.get_cover_status_display }} {{ appt.cover_reference }} · expected patient portion R{{ appt.expected_patient_portion|default:"0.00" }}{% else %}Quoted fee R{{ appt.quoted_fee }}{% if appt.deposit %} · deposit R{{ appt.deposit }}{% endif %}{% endif %}</p>{% endif %}
+  <h2 class="font-semibold pt-2">History</h2>
+  <ol class="text-sm text-slate-600">{% for e in appt.events.all %}<li>{{ e.at|date:"j M H:i" }} · {{ e.from_status|default:"—" }} → {{ e.to_status }}{% if e.note %} · {{ e.note }}{% endif %}{% if e.old_starts_at %} (was {{ e.old_starts_at|date:"j M H:i" }}){% endif %}{% if e.actor %} · {{ e.actor }}{% endif %}</li>{% endfor %}</ol>
+</section>
+<aside class="space-y-4">
+{% if appt.status == "requested" or appt.status == "more_info" %}
+  <form method="post" action="{% url 'booking-decide' appt.public_id %}" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="action" value="confirm">
+    <h2 class="font-semibold">Confirm</h2>
+    {% if appt.payment_choice == "medical_aid" %}
+      <label class="block text-sm">Cover check (done outside PracticeDesk)<select name="cover_status" class="pd-input" required>{% for v, l in covers %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+      <label class="block text-sm">Reference<input name="cover_reference" maxlength="60" class="pd-input"></label>
+      <label class="block text-sm">Expected patient portion (R)<input name="expected_portion" inputmode="decimal" class="pd-input"></label>
+    {% else %}
+      <label class="block text-sm">Quoted fee (R)<input name="quoted_fee" inputmode="decimal" value="{{ appt.service.price|default_if_none:'' }}" class="pd-input" required></label>
+      <label class="block text-sm">Deposit (R, optional)<input name="deposit" inputmode="decimal" class="pd-input"></label>
+    {% endif %}
+    {% if rooms %}<label class="block text-sm">Room<select name="room" class="pd-input"><option value="">—</option>{% for r in rooms %}<option value="{{ r.public_id }}">{{ r.name }}</option>{% endfor %}</select></label>{% endif %}
+    <button class="pd-btn w-full">Confirm and notify patient</button></form>
+  <form method="post" action="{% url 'booking-decide' appt.public_id %}" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="action" value="propose">
+    <h2 class="font-semibold">Propose another time</h2>
+    <select name="start" class="pd-input">{% for s in alternatives %}<option value="{{ s.start|date:'c' }}">{{ s.start|date:"D j M H:i" }}</option>{% endfor %}</select>
+    <button class="pd-btn-secondary w-full">Propose</button></form>
+  <form method="post" action="{% url 'booking-decide' appt.public_id %}" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="action" value="more_info">
+    <label class="block text-sm font-semibold">Ask for information<textarea name="message" rows="2" maxlength="300" class="pd-input" placeholder="No clinical details please"></textarea></label>
+    <button class="pd-btn-secondary w-full">Send</button></form>
+  <form method="post" action="{% url 'booking-decide' appt.public_id %}" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="action" value="decline">
+    <label class="block text-sm font-semibold">Decline politely<input name="reason" maxlength="300" required class="pd-input"></label>
+    <button class="pd-btn-danger w-full">Decline</button></form>
+{% elif appt.status == "confirmed" %}
+  <form method="post" action="{% url 'booking-decide' appt.public_id %}" class="pd-card space-y-2">{% csrf_token %}
+    <label class="block text-sm">Reason<input name="reason" maxlength="300" class="pd-input"></label>
+    <button name="action" value="cancel" class="pd-btn-danger w-full">Cancel booking</button>
+    <button name="action" value="no_show" class="pd-btn-secondary w-full">Mark no-show</button></form>
+{% endif %}
+</aside></div>
+{% endblock %}

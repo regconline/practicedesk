@@ -26,3 +26,7 @@
   .pd-card { @apply rounded-2xl bg-white border border-slate-200 p-5; }
   .pd-badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
 }
+
+/* Practice branding on the booking page comes from /brand.css (CSS variables). */
+.brand-bg { background-color: var(--brand, #1E2A5A); color: #fff; }
+.brand-text { color: var(--brand, #1E2A5A); }

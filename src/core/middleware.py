@@ -87,6 +87,7 @@ class HostResolutionMiddleware:
             return HttpResponseBadRequest("Unknown address.", content_type="text/plain")
         request.site_kind = "booking"  # type: ignore[attr-defined]
         request.booking_practice_id = match  # type: ignore[attr-defined]
+        request.urlconf = "config.booking_urls"
         request.META["HTTP_HOST"] = host
         return self.get_response(request)
 

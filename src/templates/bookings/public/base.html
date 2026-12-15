@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if p.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <title>{% block title %}Book a visit{% endblock %} · {{ p.name }}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="/brand.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+<header class="bg-white border-b border-slate-200">
+  <div class="mx-auto max-w-xl px-4 py-4 flex items-center gap-3">
+    {% if p.logo %}<img src="/logo" alt="" class="h-10 w-auto">{% endif %}
+    <a href="/" class="text-lg font-semibold brand-text">{{ p.name }}</a>
+  </div>
+</header>
+<main id="main" class="mx-auto max-w-xl px-4 py-5 space-y-5">{% block content %}{% endblock %}</main>
+<footer class="mx-auto max-w-xl px-4 pb-8 space-y-2 text-xs text-slate-600">
+  {% if p.emergency_notice %}<p class="rounded-lg bg-red-50 border border-red-200 p-3 text-red-900"><strong>Emergency?</strong> {{ p.emergency_notice }}</p>{% endif %}
+  <p>Already booked? Use the "Manage my booking" link in your email.</p>
+  <p><a class="underline" href="/privacy">Privacy notice</a></p>
+  {% if powered_by %}<p>Powered by RegC Digital</p>{% endif %}
+</footer>
+</body></html>

@@ -61,6 +61,8 @@ INSTALLED_APPS = [
     "audit",
     "notifications",
     "platform_admin",
+    "patients",
+    "bookings",
 ]
 
 MIDDLEWARE = [

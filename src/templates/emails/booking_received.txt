@@ -1,0 +1,9 @@
+Hello {{ first_name }},
+
+{{ practice.name }} has received your booking request {{ appt.reference }} for {{ when|date:"l j F Y \a\t H:i" }}.
+
+Your booking is NOT yet confirmed. The practice will contact you. We hold this time while they decide.
+
+Manage your request: {{ manage_url }}
+
+{{ practice.name }}{% if practice.phone %} · {{ practice.phone }}{% endif %}

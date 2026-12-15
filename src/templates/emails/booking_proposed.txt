@@ -1,0 +1,6 @@
+Hello {{ first_name }},
+
+{{ practice.name }} suggested a different time for your request {{ appt.reference }}: {{ when|date:"l j F Y \a\t H:i" }}.
+
+If it suits you, open this link and tap "This time suits me": {{ manage_url }}
+The practice will then confirm.

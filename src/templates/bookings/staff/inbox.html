@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Booking requests{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-baseline justify-between gap-2 mb-3"><h1 class="text-2xl font-semibold">Booking requests</h1><a class="underline text-sm" href="{% url 'booking-waiting' %}">Waiting list</a></div>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100">
+  {% for a in pending %}
+  <a href="{% url 'booking-detail' a.public_id %}" class="flex flex-col md:flex-row md:items-center gap-1 justify-between p-4 hover:bg-slate-50">
+    <span><strong>{{ a.patient.full_name }}</strong> · {{ a.patient.date_of_birth|date:"j M Y" }} · {{ a.service.name }} · {{ a.starts_at|date:"D j M H:i" }}</span>
+    <span class="text-sm">{% if a.payment_choice == "medical_aid" %}<span class="pd-badge bg-sky-100 text-sky-900">Medical aid</span>{% else %}<span class="pd-badge bg-emerald-100 text-emerald-900">{{ a.get_payment_choice_display }}</span>{% endif %}
+      {% if a.status == "more_info" %}<span class="pd-badge bg-amber-100 text-amber-900">Waiting for info</span>{% endif %}
+      {% if a.hold_expires_at %}<span class="pd-badge {% if a.hold_expires_at|timeuntil:now == '0 minutes' %}bg-red-100 text-red-900{% else %}bg-slate-100{% endif %}">Hold ends in {{ a.hold_expires_at|timeuntil }}</span>{% endif %}</span>
+  </a>
+  {% empty %}<p class="p-4 text-sm text-slate-600">No requests waiting. New requests appear here.</p>{% endfor %}
+</section>
+{% endblock %}

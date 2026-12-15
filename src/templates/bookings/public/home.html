@@ -1,0 +1,37 @@
+{% extends "bookings/public/base.html" %}
+{% block content %}
+{% if p.welcome_line %}<p class="text-slate-700">{{ p.welcome_line }}</p>{% endif %}
+{% if p.holiday_message %}<p class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm">{{ p.holiday_message }}</p>{% endif %}
+{% if p.bookings_paused %}
+  <p class="pd-card">Online booking is paused at the moment. Please call {{ p.phone }}.</p>
+{% else %}
+<form method="get" action="/book/" class="pd-card space-y-4">
+  <h1 class="text-xl font-semibold">Book a visit</h1>
+  <fieldset><legend class="text-sm font-medium mb-1">Visit type</legend>
+    {% for value, label in visit_types %}<label class="flex items-center gap-2 min-h-11"><input type="radio" name="visit" value="{{ value }}" {% if forloop.first %}checked{% endif %}> {{ label }}</label>{% endfor %}
+  </fieldset>
+  <label class="block text-sm font-medium">Service
+    <select name="service" required class="pd-input">{% for s in services %}<option value="{{ s.public_id }}">{{ s.name }} · {{ s.duration_minutes }} min{% if p.show_prices and s.show_price and s.price %} · R{{ s.price }}{% endif %}</option>{% endfor %}</select></label>
+  <label class="block text-sm font-medium">Practitioner
+    <select name="practitioner" class="pd-input"><option value="">First available</option>{% for pr in practitioners %}<option value="{{ pr.public_id }}">{{ pr.registered_name }}</option>{% endfor %}</select></label>
+  <button class="pd-btn brand-bg w-full">See available times</button>
+</form>
+{% endif %}
+<section class="pd-card space-y-3">
+  {% for pr in practitioners %}
+  <div><p class="font-medium">{{ pr.registered_name }}</p><p class="text-sm text-slate-600">{{ pr.profession }} · {{ pr.get_council_display }} {{ pr.registration_number }}{% if pr.practice_number %} · Practice no. {{ pr.practice_number }}{% endif %}</p>
+  {% with c=pr.latest_check %}{% if c %}<p class="text-xs text-slate-500">Registration checked on {{ c.checked_at|date:"j M Y" }}</p>{% endif %}{% endwith %}</div>
+  {% endfor %}
+</section>
+<section class="pd-card space-y-2 text-sm">
+  {% if p.address %}<p class="whitespace-pre-line">{{ p.address }}</p>{% endif %}
+  {% if p.map_link %}<p><a class="underline" href="{{ p.map_link }}" rel="noopener">Map</a></p>{% endif %}
+  {% if p.parking_notes %}<p>{{ p.parking_notes }}</p>{% endif %}
+  {% if p.cash_welcome %}<p>Cash patients welcome.</p>{% endif %}
+  {% if schemes %}<p>Medical aids we work with: {% for s in schemes %}{{ s.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% if p.phone %}<p class="flex gap-3"><a class="pd-btn-secondary" href="tel:{{ p.phone }}">Call</a>{% if p.whatsapp %}<a class="pd-btn-secondary" href="https://wa.me/{{ p.whatsapp|cut:'+'|cut:' ' }}" rel="noopener">WhatsApp</a>{% endif %}</p>{% endif %}
+  {% if p.payment_policy %}<p><strong>Payment:</strong> {{ p.payment_policy }}</p>{% endif %}
+  {% if p.cancellation_policy %}<p><strong>Cancellations:</strong> {{ p.cancellation_policy }}</p>{% endif %}
+  {% if p.late_policy %}<p><strong>Late arrival:</strong> {{ p.late_policy }}</p>{% endif %}
+</section>
+{% endblock %}

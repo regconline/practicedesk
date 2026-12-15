@@ -1,0 +1,3 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Privacy notice{% endblock %}
+{% block content %}<article class="pd-card text-sm whitespace-pre-line">{% if doc %}{{ doc.body }}{% else %}The practice's privacy notice is being prepared. Contact the practice's information officer: {{ p.information_officer }}.{% endif %}</article>{% endblock %}

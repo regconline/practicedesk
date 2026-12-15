@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Waiting list{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-3">Waiting list</h1>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100">
+  {% for e in entries %}<form method="post" class="flex justify-between items-center p-3 text-sm">{% csrf_token %}<input type="hidden" name="entry" value="{{ e.public_id }}">
+    <span>{{ e.name }} · {{ e.service }} · {{ e.earliest|date:"j M" }}–{{ e.latest|date:"j M" }} · {{ e.get_status_display }}{% if e.offered_start %} ({{ e.offered_start|date:"j M H:i" }}){% endif %} · {{ e.mobile }} {{ e.email }}</span>
+    <button class="underline">Remove</button></form>
+  {% empty %}<p class="p-4 text-sm text-slate-600">Nobody is waiting.</p>{% endfor %}
+</section>
+{% endblock %}

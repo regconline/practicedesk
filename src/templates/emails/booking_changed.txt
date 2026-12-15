@@ -1,0 +1,5 @@
+Hello {{ first_name }},
+
+The time of your visit at {{ practice.name }} (reference {{ appt.reference }}) changed to {{ when|date:"l j F Y \a\t H:i" }}.
+
+Manage your booking: {{ manage_url }}

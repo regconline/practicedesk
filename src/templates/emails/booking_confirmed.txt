@@ -1,0 +1,11 @@
+Hello {{ first_name }},
+
+Your visit at {{ practice.name }} is confirmed for {{ when|date:"l j F Y \a\t H:i" }} (reference {{ appt.reference }}).
+{% if appt.visit_type == "virtual" %}This is a video visit. Your joining link will be sent before the visit.{% else %}Address: {{ practice.address }}{% endif %}
+Please bring your ID{% if appt.payment_choice == "medical_aid" %} and medical aid card{% endif %}.
+{% if appt.quoted_fee %}Quoted fee: R{{ appt.quoted_fee }}.{% endif %}{% if appt.expected_patient_portion %} Expected amount for you to pay: R{{ appt.expected_patient_portion }}.{% endif %}
+{% if practice.cancellation_policy %}Cancellations: {{ practice.cancellation_policy }}{% endif %}
+
+Add to your calendar or manage the booking: {{ manage_url }}
+
+{{ practice.name }}{% if practice.phone %} · {{ practice.phone }}{% endif %}

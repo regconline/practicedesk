@@ -117,3 +117,56 @@ def login(client: Client, staff: Staff, *, fresh_mfa: bool = True) -> Client:
     session["account_authentication_methods_user"] = str(staff.user.pk)
     session.save()
     return client
+
+
+@dataclass
+class Ready:
+    owner: Staff
+    practice: Practice
+    practitioner: Any
+    service: Any
+    host: str
+
+
+def make_ready(factory: Callable[..., Staff], plan: str = "solo", slug_host: str = "") -> Ready:
+    """A published practice with a verified practitioner, one service and hours every day 08:00-17:00."""
+    import datetime as dt
+
+    from django.utils import timezone
+
+    from practices.models import AvailabilityRule, PracticeHost, PractitionerProfile, RegistrationCheck, Service
+
+    owner = factory(plan=plan)
+    practice = owner.practice
+    practice.published_at = timezone.now()
+    practice.phone, practice.address, practice.email = "0115550000", "1 Main Rd", "rooms@example.co.za"
+    practice.mode = "both"
+    practice.save()
+    host = slug_host or f"{practice.slug}.regcdigital.co.za"
+    PracticeHost.objects.create(practice=practice, hostname=host, kind="regc", verified_at=timezone.now())
+    with tenant_context(practice.pk, actor=Actor(kind="system")):
+        prof = PractitionerProfile.objects.create(
+            membership=owner.membership,
+            registered_name="Owner Person",
+            registration_number="MP0000001",
+            profession="Medical practitioner",
+        )
+        RegistrationCheck.objects.create(
+            practitioner=prof,
+            status="verified",
+            identity_confirmed=True,
+            evidence="test",
+            next_check_due=timezone.localdate() + dt.timedelta(days=90),
+        )
+        Membership.objects.filter(pk=owner.membership.pk).update(is_registered_practitioner=True)
+        owner.membership.is_registered_practitioner = True
+        svc = Service.objects.create(name="Consultation", duration_minutes=30, price="550.00", visit_type="both")
+        svc.practitioners.add(prof)
+        for wd in range(7):
+            AvailabilityRule.objects.create(practitioner=prof, weekday=wd, start=dt.time(8), end=dt.time(17))
+    return Ready(owner, practice, prof, svc, host)
+
+
+@pytest.fixture
+def ready(make_practice: Callable[..., Staff]) -> Ready:
+    return make_ready(make_practice)

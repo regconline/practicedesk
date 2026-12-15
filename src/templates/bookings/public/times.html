@@ -1,0 +1,14 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Choose a time{% endblock %}
+{% block content %}
+<p class="text-sm"><a class="underline" href="/">← Back</a> · {{ service.name }} · {% if visit == "virtual" %}Virtual{% else %}In person{% endif %}</p>
+<h1 class="text-xl font-semibold">Choose a time</h1>
+<nav class="flex gap-2 overflow-x-auto pb-2" aria-label="Days">
+  {% for d in days %}<a class="pd-badge min-h-11 px-3 {% if d == day %}brand-bg text-white{% else %}bg-white border border-slate-300{% endif %}" href="?service={{ service.public_id }}&visit={{ visit }}&practitioner={{ chosen|default:'' }}&date={{ d|date:'Y-m-d' }}">{{ d|date:"D j M" }}</a>{% endfor %}
+</nav>
+<div class="grid grid-cols-3 gap-2">
+  {% for s, pr in slots %}
+  <a class="pd-btn-secondary" href="/book/details/?service={{ service.public_id }}&visit={{ visit }}&practitioner={{ pr.public_id }}&start={{ s.start|date:'c'|urlencode }}">{{ s.start|time:"H:i" }}{% if not chosen and all_candidates|length > 1 %}<span class="sr-only"> with {{ pr.registered_name }}</span>{% endif %}</a>
+  {% empty %}<p class="col-span-3 text-sm">No free times on this day. Try another day, or <a class="underline" href="/waiting-list/?service={{ service.public_id }}">join the waiting list</a>.</p>{% endfor %}
+</div>
+{% endblock %}

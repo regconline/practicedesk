@@ -38,6 +38,18 @@ class Command(BaseCommand):
                             reset.not_before = None
                             complete_mfa_reset(reset, reset.approved_by)
                             done += 1
+            # Per-practice work: booking holds, reminders and registration rechecks.
+            from bookings import services as booking_services
+            from practices.models import Practice
+            from practices.setup import expire_due_checks
+
+            practice_work = 0
+            for practice in Practice.objects.exclude(status=Practice.Status.CANCELLED):
+                with tenant_context(practice.pk, actor=job):
+                    practice_work += booking_services.expire_holds()
+                    practice_work += booking_services.warn_staff_before_hold_ends()
+                    practice_work += booking_services.send_reminders(practice)
+                    practice_work += expire_due_checks()
             # Checkpoint yesterday's chains once the day has closed.
             day = timezone.localdate() - timedelta(days=1)
             checkpoints = 0
@@ -45,4 +57,6 @@ class Command(BaseCommand):
                 with tenant_context(chain_key or None, actor=job):
                     if write_checkpoint(chain_key, day):
                         checkpoints += 1
-        self.stdout.write(f"emails sent={sent} mfa_resets={done} checkpoints={checkpoints}")
+        self.stdout.write(
+            f"emails sent={sent} mfa_resets={done} practice_items={practice_work} checkpoints={checkpoints}"
+        )

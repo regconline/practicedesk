@@ -1,0 +1,10 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Request received{% endblock %}
+{% block content %}
+<section class="pd-card space-y-3">
+  <h1 class="text-xl font-semibold">Request received</h1>
+  <p>Your reference is <strong class="text-lg tracking-wider">{{ appt.reference }}</strong>.</p>
+  <p class="rounded-lg bg-amber-50 border border-amber-200 p-3"><strong>Your booking is not yet confirmed.</strong> The practice will contact you. We hold this time for you while they decide.</p>
+  <p class="text-sm"><a class="underline" href="{{ manage_url }}">Manage this request</a> (we've also emailed you the link if you gave an email address).</p>
+</section>
+{% endblock %}

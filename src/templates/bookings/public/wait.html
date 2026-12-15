@@ -1,0 +1,8 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Waiting list{% endblock %}
+{% block content %}
+<form method="post" class="pd-card space-y-4">{% csrf_token %}<input type="hidden" name="service" value="{{ service.public_id }}">
+  <h1 class="text-xl font-semibold">Join the waiting list for {{ service.name }}</h1>
+  <p class="text-sm">If a time opens up, we'll let you know. You then send a request and the practice confirms.</p>
+  {% include "includes/fields.html" %}<button class="pd-btn brand-bg w-full">Join waiting list</button></form>
+{% endblock %}

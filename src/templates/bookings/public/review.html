@@ -1,0 +1,21 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Check and send{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">Check and send</h1>
+<dl class="pd-card text-sm grid grid-cols-3 gap-2">
+  <dt class="text-slate-500">Visit</dt><dd class="col-span-2">{{ service.name }} with {{ prof.registered_name }}, {{ start|date:"D j M Y H:i" }} <a class="underline" href="/book/?service={{ service.public_id }}&visit={{ visit }}">Edit</a></dd>
+  <dt class="text-slate-500">Patient</dt><dd class="col-span-2">{{ data.first_names }} {{ data.surname }}, born {{ data.date_of_birth|date:"j M Y" }}</dd>
+  <dt class="text-slate-500">Contact</dt><dd class="col-span-2">{{ data.mobile }} {{ data.email }}</dd>
+  <dt class="text-slate-500">Paying by</dt><dd class="col-span-2">{{ data.payment }}{% if data.payment == "medical_aid" %} (membership number hidden){% endif %}</dd>
+  {% if data.reason %}<dt class="text-slate-500">Reason</dt><dd class="col-span-2">{{ data.reason }}</dd>{% endif %}
+</dl>
+<form method="post" class="space-y-3">
+  {% csrf_token %}<input type="hidden" name="confirm" value="yes">
+  <input type="hidden" name="service" value="{{ service.public_id }}"><input type="hidden" name="visit" value="{{ visit }}">
+  <input type="hidden" name="practitioner" value="{{ prof.public_id }}"><input type="hidden" name="start" value="{{ start|date:'c' }}">
+  {% for field in form %}{% if field.field.widget.input_type == "checkbox" %}{% if field.value %}<input type="hidden" name="{{ field.html_name }}" value="on">{% endif %}{% else %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default_if_none:''|stringformat:'s' }}">{% endif %}{% endfor %}
+  <p class="text-sm">Your request goes to the practice. <strong>It is not confirmed until the practice contacts you.</strong></p>
+  <button class="pd-btn brand-bg w-full">Send request</button>
+</form>
+
+{% endblock %}

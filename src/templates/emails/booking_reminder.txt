@@ -1,0 +1,5 @@
+Hello {{ first_name }},
+
+A reminder of your visit at {{ practice.name }} on {{ when|date:"l j F Y \a\t H:i" }} (reference {{ appt.reference }}).
+
+Manage your booking: {{ manage_url }}

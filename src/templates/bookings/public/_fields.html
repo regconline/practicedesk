@@ -1,0 +1,30 @@
+{% for e in form.non_field_errors %}<p class="text-sm text-red-700" role="alert">{{ e }}</p>{% endfor %}
+{% for field in form %}
+  {% if field.name in "booking_consent privacy_ack telehealth_consent" %}{% elif field.is_hidden %}{{ field }}
+  {% elif visit != "virtual" and field.name in "patient_location callback_number" %}
+  {% else %}
+  <div class="space-y-1 {% if field.name in 'scheme scheme_other plan membership_number dependant_code main_member_name main_member_id share_with_scheme ack_not_guaranteed' %}pd-aid{% endif %}">
+    {% if field.name == "scheme" %}
+      <label class="block text-sm font-medium" for="id_scheme">Medical aid</label>
+      <select name="scheme" id="id_scheme" class="pd-input"><option value="">My scheme is not listed</option>{% for s in schemes %}<option value="{{ s.public_id }}" {% if field.value == s.public_id|stringformat:'s' %}selected{% endif %}>{{ s.display_name }}</option>{% endfor %}</select>
+      <p class="text-xs text-slate-600">The practice will check your medical aid and handle any claim. Your booking is confirmed only once the practice contacts you.</p>
+    {% elif field.field.widget.input_type == "checkbox" %}<label class="flex items-start gap-2 text-sm">{{ field }} <span>{{ field.label }}</span></label>
+    {% else %}<label for="{{ field.id_for_label }}" class="block text-sm font-medium">{{ field.label }}</label><div class="pd-field">{{ field }}</div>{% endif %}
+    {% if field.help_text %}<p class="text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+    {% for e in field.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+  </div>
+  {% endif %}
+{% endfor %}
+{% if visit == "virtual" and consents.telehealth_consent %}
+<details class="rounded-lg border border-slate-200 p-3 text-sm"><summary class="cursor-pointer font-medium">Telehealth consent (please read)</summary><p class="whitespace-pre-line mt-2">{{ consents.telehealth_consent.body }}</p></details>
+<label class="flex items-start gap-2 text-sm"><input type="checkbox" name="telehealth_consent" {% if form.telehealth_consent.value %}checked{% endif %}> I have read and accept the telehealth consent.</label>
+{% for e in form.telehealth_consent.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+{% endif %}
+<details class="rounded-lg border border-slate-200 p-3 text-sm"><summary class="cursor-pointer font-medium">Booking consent and privacy notice</summary>
+  {% if consents.booking_consent %}<p class="whitespace-pre-line mt-2">{{ consents.booking_consent.body }}</p>{% endif %}
+  {% if consents.privacy_notice %}<p class="whitespace-pre-line mt-2">{{ consents.privacy_notice.body }}</p>{% endif %}</details>
+<label class="flex items-start gap-2 text-sm"><input type="checkbox" name="booking_consent" {% if form.booking_consent.value %}checked{% endif %}> I agree that the practice may use these details to arrange this visit.</label>
+{% for e in form.booking_consent.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+<label class="flex items-start gap-2 text-sm"><input type="checkbox" name="privacy_ack" {% if form.privacy_ack.value %}checked{% endif %}> I have read the privacy notice.</label>
+{% for e in form.privacy_ack.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+{% if p.urgent_guidance %}<p class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm">{{ p.urgent_guidance }}</p>{% endif %}

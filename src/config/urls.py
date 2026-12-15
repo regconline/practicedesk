@@ -4,6 +4,7 @@ from django.views.generic import RedirectView
 
 from accounts import views as account_views
 from audit import views as audit_views
+from bookings import staff_views as booking_views
 from platform_admin.admin import console
 from practices import setup_views
 from practices import views as practice_views
@@ -32,6 +33,11 @@ urlpatterns = [
     path("desk/staff/mfa-resets/", staff_views.mfa_resets, name="mfa-resets"),
     path("desk/staff/mfa-resets/<uuid:public_id>/", staff_views.mfa_reset_decide, name="mfa-reset-decide"),
     path("desk/audit/", audit_views.audit_log, name="audit-log"),
+    # Bookings (Phase 3)
+    path("desk/bookings/", booking_views.inbox, name="booking-inbox"),
+    path("desk/bookings/waiting-list/", booking_views.waiting, name="booking-waiting"),
+    path("desk/bookings/<uuid:public_id>/", booking_views.request_detail, name="booking-detail"),
+    path("desk/bookings/<uuid:public_id>/decide/", booking_views.decide, name="booking-decide"),
     # Setup (Phase 2)
     path("desk/setup/", setup_views.setup_home, name="setup-home"),
     path("desk/setup/details/", setup_views.setup_details, name="setup-details"),

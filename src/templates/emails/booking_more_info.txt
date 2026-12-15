@@ -1,0 +1,7 @@
+Hello {{ first_name }},
+
+{{ practice.name }} needs a little more information about your booking request {{ appt.reference }}:
+
+{{ message }}
+
+Please reply by phoning {{ practice.phone|default:"the practice" }}. Manage your request: {{ manage_url }}

@@ -1,0 +1,5 @@
+Hello {{ first_name }},
+
+{{ practice.name }} can't accept booking request {{ appt.reference }}: {{ reason }}
+
+You're welcome to choose another time on the practice's booking page, or phone {{ practice.phone|default:"the practice" }}.

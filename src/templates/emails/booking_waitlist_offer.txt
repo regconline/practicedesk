@@ -1,0 +1,5 @@
+Hello {{ name }},
+
+A time has opened up at {{ practice.name }}: {{ when|date:"l j F Y \a\t H:i" }}.
+If you'd like it, request it on the booking page: {{ url }}
+The practice still needs to confirm.

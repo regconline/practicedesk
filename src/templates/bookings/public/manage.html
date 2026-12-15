@@ -1,0 +1,20 @@
+{% extends "bookings/public/base.html" %}
+{% block title %}Your booking{% endblock %}
+{% block content %}
+<section class="pd-card space-y-2">
+  <h1 class="text-xl font-semibold">Booking {{ appt.reference }}</h1>
+  <p><strong>{{ appt.get_status_display }}</strong>{% if appt.status == "requested" %} (not yet confirmed){% endif %}</p>
+  <p>{{ appt.starts_at|date:"l j F Y, H:i" }} · {{ appt.service.name }} with {{ appt.practitioner.registered_name }}</p>
+  {% if appt.status == "confirmed" %}<p><a class="underline" href="/manage/{{ token }}/visit.ics">Add to calendar</a></p>{% endif %}
+  {% if error %}<p class="text-sm text-red-700" role="alert">{{ error }}</p>{% endif %}
+</section>
+{% if appt.status in "requested more_info confirmed" %}
+<form method="post" class="pd-card space-y-3">{% csrf_token %}
+  {% if appt.status == "requested" %}<button name="action" value="accept_time" class="pd-btn brand-bg w-full">This time suits me</button>{% endif %}
+  <label class="block text-sm">Ask for another time (optional note)<input name="note" maxlength="200" class="pd-input"></label>
+  <button name="action" value="reschedule" class="pd-btn-secondary w-full">Ask to change the time</button>
+  {% if late %}<p class="text-sm text-amber-900">This is less than 24 hours before your visit. {{ p.cancellation_policy }}</p>{% endif %}
+  <button name="action" value="cancel" class="pd-btn-danger w-full">Cancel booking</button>
+</form>
+{% endif %}
+{% endblock %}
