@@ -1,5 +1,5 @@
 # --- Build stage: resolve the locked dependencies into a virtualenv ---
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_CACHE=1 UV_PYTHON_DOWNLOADS=never
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 WORKDIR /app
@@ -7,7 +7,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
 # --- Runtime stage: only the OS libraries, the virtualenv and the code ---
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 # Apply Debian security updates, add WeasyPrint's libraries, and remove pip
 # (the app never installs packages at runtime; its vendored copies only add risk).
