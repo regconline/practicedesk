@@ -1,0 +1,5 @@
+{% extends "clinical/pdf/base.html" %}
+{% block body %}
+<p><strong>Your plan</strong><br>{{ c.plan|linebreaksbr }}</p>{% if c.medicines %}<p><strong>Medicines</strong><br>{{ c.medicines|linebreaksbr }}</p>{% endif %}
+{% if c.warning_signs %}<p><strong>Come back or get help if</strong><br>{{ c.warning_signs|linebreaksbr }}</p>{% endif %}{% if c.follow_up %}<p>Follow-up: {{ c.follow_up }}</p>{% endif %}
+{% endblock %}

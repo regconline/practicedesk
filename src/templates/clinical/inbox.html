@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Clinical{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-3">Clinical work</h1>
+<div class="grid gap-4 md:grid-cols-3">
+<section class="pd-card"><h2 class="font-semibold mb-2">Unsigned notes</h2><ul class="text-sm space-y-1">{% for n in drafts %}<li><a class="underline" href="{% url 'encounter' n.encounter.public_id %}">{{ n.encounter.patient.full_name }} · {{ n.encounter.started_at|date:"j M H:i" }}</a></li>{% empty %}<li>None.</li>{% endfor %}</ul>
+  {% if drafts %}<a class="underline text-sm" href="{% url 'batch-sign' %}">Sign several (up to 20)</a>{% endif %}</section>
+<section class="pd-card"><h2 class="font-semibold mb-2">Results to review</h2><ul class="text-sm space-y-2">{% for r in results %}<li><a class="underline" href="{% url 'result-file' r.public_id %}">{{ r.title }}</a> · {{ r.patient.full_name }}
+  <form method="post" action="{% url 'result-review' r.public_id %}" class="flex gap-1 mt-1">{% csrf_token %}<input name="comment" class="pd-input" placeholder="Comment"><button class="pd-btn-secondary">Reviewed</button></form></li>{% empty %}<li>None.</li>{% endfor %}</ul></section>
+<section class="pd-card"><h2 class="font-semibold mb-2">Document drafts</h2><ul class="text-sm">{% for d in doc_drafts %}<li><a class="underline" href="{% url 'document' d.public_id %}">{{ d.get_kind_display }} · {{ d.patient.full_name }}</a></li>{% empty %}<li>None.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

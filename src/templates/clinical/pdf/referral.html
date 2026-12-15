@@ -1,0 +1,7 @@
+{% extends "clinical/pdf/base.html" %}
+{% block body %}
+<p>To: {{ c.recipient }} · Urgency: <strong>{{ c.urgency }}</strong></p>
+<p><strong>Reason for referral</strong><br>{{ c.reason|linebreaksbr }}</p>
+{% if c.history %}<p><strong>Relevant history</strong><br>{{ c.history|linebreaksbr }}</p>{% endif %}
+<p><strong>Medicines</strong><br>{{ c.medicines|default:"None recorded" }}</p><p><strong>Allergies</strong><br>{{ c.allergies|default:"None recorded" }}</p>
+{% endblock %}

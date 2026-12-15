@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Consultation{% endblock %}
+{% block content %}
+{% include "clinical/_banner.html" %}
+<div class="grid gap-4 lg:grid-cols-3">
+<section class="lg:col-span-2 space-y-4">
+  <div class="pd-card">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h1 class="text-lg font-semibold">Note · {{ enc.get_mode_display }} · {{ enc.started_at|date:"j M Y H:i" }}</h1>
+      <span class="pd-badge {% if note.status == 'signed' %}bg-emerald-100 text-emerald-900{% else %}bg-amber-100 text-amber-900{% endif %}">{{ note.get_status_display }}</span>
+      {% if editable %}<span id="save-status" class="text-xs text-slate-500" aria-live="polite">Saved</span>{% endif %}</div>
+    {% if editable %}
+    <form id="note-form" method="post" action="{% url 'note-autosave' enc.public_id %}" data-autosave="5" class="space-y-3">{% csrf_token %}
+      <input type="hidden" name="version" value="{{ note.version }}">
+      {% for f, label in "presenting_complaint:Presenting complaint,history:History,examination:Examination,assessment:Assessment,plan:Plan,follow_up:Follow-up"|make_list|slice:":0" %}{% endfor %}
+      <label class="block text-sm font-medium">Presenting complaint<textarea name="presenting_complaint" rows="2" class="pd-input">{{ note.presenting_complaint }}</textarea></label>
+      <label class="block text-sm font-medium">History<textarea name="history" rows="3" class="pd-input">{{ note.history }}</textarea></label>
+      <label class="block text-sm font-medium">Examination<textarea name="examination" rows="3" class="pd-input">{{ note.examination }}</textarea></label>
+      <label class="block text-sm font-medium">Assessment<textarea name="assessment" rows="2" class="pd-input">{{ note.assessment }}</textarea></label>
+      <label class="block text-sm font-medium">Plan<textarea name="plan" rows="3" class="pd-input">{{ note.plan }}</textarea></label>
+      <label class="block text-sm font-medium">Follow-up<textarea name="follow_up" rows="1" class="pd-input">{{ note.follow_up }}</textarea></label>
+      <label class="block text-sm font-medium">Free text<textarea name="free_text" rows="2" class="pd-input">{{ note.free_text }}</textarea></label>
+      <div class="flex gap-2"><button class="pd-btn-secondary">Save now</button><a class="pd-btn" href="{% url 'note-sign' enc.public_id %}">Review and sign</a></div>
+    </form>
+    {% else %}
+    <dl class="text-sm space-y-2">
+      {% if note.presenting_complaint %}<dt class="font-medium">Presenting complaint</dt><dd class="whitespace-pre-line">{{ note.presenting_complaint }}</dd>{% endif %}
+      {% if note.history %}<dt class="font-medium">History</dt><dd class="whitespace-pre-line">{{ note.history }}</dd>{% endif %}
+      {% if note.examination %}<dt class="font-medium">Examination</dt><dd class="whitespace-pre-line">{{ note.examination }}</dd>{% endif %}
+      {% if note.assessment %}<dt class="font-medium">Assessment</dt><dd class="whitespace-pre-line">{{ note.assessment }}</dd>{% endif %}
+      {% if note.plan %}<dt class="font-medium">Plan</dt><dd class="whitespace-pre-line">{{ note.plan }}</dd>{% endif %}
+      {% if note.follow_up %}<dt class="font-medium">Follow-up</dt><dd class="whitespace-pre-line">{{ note.follow_up }}</dd>{% endif %}
+      {% if note.free_text %}<dt class="font-medium">Notes</dt><dd class="whitespace-pre-line">{{ note.free_text }}</dd>{% endif %}
+    </dl>
+    {% if note.signed_at %}<p class="text-xs text-slate-500 mt-2">Signed {{ note.signed_at|date:"j M Y H:i" }} by {{ note.signed_by }} ({{ note.sign_method }}). Locked.</p>{% endif %}
+    {% for a in addenda %}<div class="mt-3 border-l-4 border-[#5B2A86] pl-3 text-sm"><p class="text-xs text-slate-500">Addendum {{ a.created_at|date:"j M Y H:i" }} by {{ a.author.user }} · reason: {{ a.reason }}</p><p class="whitespace-pre-line">{{ a.text }}</p></div>{% endfor %}
+    {% if note.status == "signed" %}<form method="post" action="{% url 'note-addendum' enc.public_id %}" class="mt-3 space-y-2">{% csrf_token %}
+      <label class="block text-sm">Add an addendum<textarea name="text" rows="2" class="pd-input" required></textarea></label>
+      <label class="block text-sm">Reason<input name="reason" class="pd-input" required maxlength="300"></label><button class="pd-btn-secondary">Sign addendum</button></form>{% endif %}
+    {% endif %}
+  </div>
+  {% if enc.mode != "in_person" %}<form method="post" action="{% url 'clinical-record' enc.public_id %}" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="kind" value="remote">
+    <h2 class="font-semibold">Remote care checks</h2>
+    <label class="flex gap-2 text-sm"><input type="checkbox" name="identity_confirmed" {% if enc.identity_confirmed %}checked{% endif %}> Patient's identity confirmed</label>
+    <label class="block text-sm">Patient's location today<input name="location_confirmed" value="{{ enc.location_confirmed }}" class="pd-input"></label>
+    <label class="block text-sm">Why remote care is suitable<textarea name="remote_suitability" rows="2" class="pd-input">{{ enc.remote_suitability }}</textarea></label><button class="pd-btn-secondary">Save</button></form>{% endif %}
+  <div class="pd-card"><h2 class="font-semibold mb-2">Documents</h2>
+    <ul class="text-sm mb-2">{% for d in documents %}<li><a class="underline" href="{% url 'document' d.public_id %}">{{ d.get_kind_display }} v{{ d.version }} · {{ d.get_status_display }}</a></li>{% empty %}<li>None yet.</li>{% endfor %}</ul>
+    <div class="flex flex-wrap gap-2">{% for v, l in kinds %}<a class="pd-btn-secondary text-sm" href="{% url 'document-new' enc.public_id %}?kind={{ v }}">{{ l }}</a>{% endfor %}</div></div>
+</section>
+<aside class="space-y-4 text-sm">
+  <form method="post" action="{% url 'clinical-record' enc.public_id %}" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="kind" value="vitals"><h2 class="font-semibold">Vitals</h2>
+    <div class="grid grid-cols-2 gap-2">
+      <label>BP sys<input name="bp_systolic" inputmode="numeric" class="pd-input"></label><label>BP dia<input name="bp_diastolic" inputmode="numeric" class="pd-input"></label>
+      <label>Pulse<input name="pulse" inputmode="numeric" class="pd-input"></label><label>Temp °C<input name="temperature" inputmode="decimal" class="pd-input"></label>
+      <label>Resp rate<input name="respiratory_rate" inputmode="numeric" class="pd-input"></label><label>SpO₂ %<input name="spo2" inputmode="numeric" class="pd-input"></label>
+      <label>Weight kg<input name="weight_kg" inputmode="decimal" class="pd-input"></label><label>Height cm<input name="height_cm" inputmode="decimal" class="pd-input"></label>
+      <label>Glucose<input name="glucose" inputmode="decimal" class="pd-input"></label></div>
+    <button class="pd-btn-secondary">Save vitals</button>
+    <table class="w-full text-xs mt-2"><tr><th class="text-left">When</th><th>BP</th><th>P</th><th>T</th><th>BMI</th></tr>{% for v in vitals %}<tr><td>{{ v.taken_at|date:"j M" }}</td><td>{{ v.bp_systolic|default:"" }}/{{ v.bp_diastolic|default:"" }}</td><td>{{ v.pulse|default:"" }}</td><td>{{ v.temperature|default:"" }}</td><td>{{ v.bmi|default:"" }}</td></tr>{% endfor %}</table></form>
+  <form method="post" action="{% url 'clinical-record' enc.public_id %}" class="pd-card space-y-2">{% csrf_token %}<input type="hidden" name="kind" value="diagnosis"><h2 class="font-semibold">ICD-10</h2>
+    {% if icd_release %}<p class="text-xs text-slate-500">List: {{ icd_release.version }}</p>
+    <input name="code" list="icd-options" class="pd-input" placeholder="Code, e.g. J02.9" data-icd-search="{% url 'icd-search' %}"><datalist id="icd-options"></datalist>
+    <label class="flex gap-2"><input type="checkbox" name="primary"> Primary</label><button class="pd-btn-secondary">Add code</button>
+    {% else %}<p class="text-xs">No ICD-10 list is active yet. A RegC admin loads the official file after confirming its licence.</p>{% endif %}
+    <ul>{% for d in diagnoses %}<li>{{ d.code }} {{ d.description }}{% if d.is_primary %} (primary){% endif %}</li>{% endfor %}</ul></form>
+  <details class="pd-card"><summary class="font-semibold cursor-pointer">Allergies, conditions, medicines</summary>
+    <ul class="my-2">{% for m in medications %}<li>{{ m.name }} {{ m.strength }} {{ m.directions }}</li>{% endfor %}{% for c in conditions %}<li>{{ c.name }} {{ c.icd10 }}</li>{% endfor %}</ul>
+    <form method="post" action="{% url 'clinical-record' enc.public_id %}" class="space-y-1">{% csrf_token %}<input type="hidden" name="kind" value="allergy"><input name="substance" placeholder="Allergy" class="pd-input"><input name="reaction" placeholder="Reaction" class="pd-input"><button class="pd-btn-secondary">Add allergy</button></form>
+    <form method="post" action="{% url 'clinical-record' enc.public_id %}" class="space-y-1 mt-2">{% csrf_token %}<input type="hidden" name="kind" value="condition"><input name="name" placeholder="Condition" class="pd-input"><label class="flex gap-2"><input type="checkbox" name="critical"> Show as alert</label><button class="pd-btn-secondary">Add condition</button></form>
+    <form method="post" action="{% url 'clinical-record' enc.public_id %}" class="space-y-1 mt-2">{% csrf_token %}<input type="hidden" name="kind" value="medication"><input name="name" placeholder="Medicine" class="pd-input"><input name="strength" placeholder="Strength" class="pd-input"><input name="directions" placeholder="Directions" class="pd-input"><button class="pd-btn-secondary">Add medicine</button></form>
+    <form method="post" action="{% url 'clinical-record' enc.public_id %}" class="space-y-1 mt-2">{% csrf_token %}<input type="hidden" name="kind" value="immunisation"><input name="vaccine" placeholder="Vaccine" class="pd-input"><input type="date" name="given_on" class="pd-input"><button class="pd-btn-secondary">Add immunisation</button></form>
+    <form method="post" action="{% url 'clinical-record' enc.public_id %}" class="space-y-1 mt-2">{% csrf_token %}<input type="hidden" name="kind" value="history">
+      <textarea name="procedures" rows="1" class="pd-input" placeholder="Procedures">{{ history.procedures }}</textarea><textarea name="family_history" rows="1" class="pd-input" placeholder="Family history">{{ history.family_history }}</textarea><textarea name="social_history" rows="1" class="pd-input" placeholder="Social history">{{ history.social_history }}</textarea><button class="pd-btn-secondary">Save history</button></form>
+  </details>
+  <form method="post" action="{% url 'result-upload' enc.public_id %}" enctype="multipart/form-data" class="pd-card space-y-2">{% csrf_token %}<h2 class="font-semibold">Attach a result</h2>
+    <input name="title" placeholder="Title" class="pd-input" required><input type="file" name="file" accept="application/pdf,image/png,image/jpeg" class="pd-input" required><button class="pd-btn-secondary">Upload</button>
+    <ul>{% for r in results %}<li><a class="underline" href="{% url 'result-file' r.public_id %}">{{ r.title }}</a>{% if not r.reviewed_at %} · <em>not reviewed</em>{% endif %}</li>{% endfor %}</ul></form>
+  <div class="pd-card"><h2 class="font-semibold">Past visits</h2><ul>{% for e in past %}<li><a class="underline" href="{% url 'encounter' e.public_id %}">{{ e.started_at|date:"j M Y" }} · {{ e.practitioner }}</a></li>{% empty %}<li>None.</li>{% endfor %}</ul></div>
+</aside></div>
+{% endblock %}

@@ -233,6 +233,20 @@ wheels = [
 ]
 
 [[package]]
+name = "azure-keyvault-certificates"
+version = "4.12.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "azure-core" },
+    { name = "isodate" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/88/68/ef38756d4a2fba3e71501bba422562b2a3a4a352b50869448b47c55e67fc/azure_keyvault_certificates-4.12.0.tar.gz", hash = "sha256:ec5589c28889dce360d3ff9e9ec419db0fac4e127be1580f8a4a8e87384da4ea", size = 204805, upload-time = "2026-10-28T00:52:36.199Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/82/7b/4d610be5d5e221d646b5a642e51dee2b822bd4eaa0229d515278de09b093/azure_keyvault_certificates-4.12.0-py3-none-any.whl", hash = "sha256:7d078154a6dac129df8724dcfd11251ff7baf98a114a5908d83dd45cb294d4d2", size = 144798, upload-time = "2026-10-28T00:52:37.74Z" },
+]
+
+[[package]]
 name = "azure-keyvault-keys"
 version = "4.12.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1666,6 +1680,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "argon2-cffi" },
     { name = "azure-identity" },
+    { name = "azure-keyvault-certificates" },
     { name = "azure-keyvault-keys" },
     { name = "cryptography" },
     { name = "django" },
@@ -1699,6 +1714,7 @@ dev = [
 requires-dist = [
     { name = "argon2-cffi", specifier = ">=23.1" },
     { name = "azure-identity", specifier = ">=1.17" },
+    { name = "azure-keyvault-certificates", specifier = ">=4.12.0" },
     { name = "azure-keyvault-keys", specifier = ">=4.9" },
     { name = "cryptography", specifier = ">=43" },
     { name = "django", specifier = ">=5.2,<5.3" },

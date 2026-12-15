@@ -1,0 +1,4 @@
+<div class="pd-card mb-3 flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Patient">
+  <strong class="text-lg">{{ p.full_name }}</strong><span class="text-sm">Born {{ p.date_of_birth|date:"j M Y" }} ({{ p.age }})</span><span class="text-sm">File {{ p.file_number }}</span><span class="text-sm">{{ p.get_sex_display }}</span>
+</div>
+{% if allergies %}<div class="rounded-lg bg-red-50 border border-red-200 p-2 mb-3 text-sm text-red-900" role="alert"><strong>Allergies:</strong> {% for a in allergies %}{{ a.substance }}{% if a.reaction %} ({{ a.reaction }}){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}{% for c in conditions %}{% if c.is_critical_alert %} · <strong>Alert:</strong> {{ c.name }}{% endif %}{% endfor %}</div>{% endif %}

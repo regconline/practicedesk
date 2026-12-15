@@ -1,0 +1,7 @@
+{% extends "clinical/pdf/base.html" %}
+{% block body %}
+{% if print_and_sign %}<div class="warn">PRINT AND SIGN IN INK BEFORE USE. Not electronically signed by the prescriber.</div>{% endif %}
+<table><tr><th>Medicine</th><th>Dosage form</th><th>Strength</th><th>Quantity</th><th>Repeats</th><th>Directions</th></tr>
+{% for i in c.items %}<tr><td>{{ i.medicine }}{% if i.schedule %} (Schedule {{ i.schedule }}){% endif %}</td><td>{{ i.dosage_form }}</td><td>{{ i.strength }}</td><td>{{ i.quantity }}{% if i.quantity_words %} ({{ i.quantity_words }}){% endif %}</td><td>{{ i.repeats|default:"0" }}</td><td>{{ i.directions }}</td></tr>{% endfor %}</table>
+<p style="margin-top:28pt">Prescriber's signature: ______________________________ Date: ____________</p>
+{% endblock %}

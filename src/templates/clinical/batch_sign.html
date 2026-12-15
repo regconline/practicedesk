@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Sign notes{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-2xl pd-card space-y-3">{% csrf_token %}
+  <h1 class="text-xl font-semibold">Sign several notes (up to 20)</h1><p class="text-sm">Prescriptions are never batch signed. Check each note before ticking it.</p>
+  {% for n in drafts %}<details class="border rounded-lg p-2"><summary><label class="inline-flex gap-2"><input type="checkbox" name="notes" value="{{ n.public_id }}"> {{ n.encounter.patient.full_name }} · born {{ n.encounter.patient.date_of_birth|date:"j M Y" }} · {{ n.encounter.started_at|date:"j M H:i" }}</label></summary>
+    <p class="text-sm whitespace-pre-line">{{ n.presenting_complaint }} {{ n.assessment }} {{ n.plan }} {{ n.free_text }}</p></details>{% empty %}<p>No drafts.</p>{% endfor %}
+  <button class="pd-btn">Sign selected</button></form>
+{% endblock %}

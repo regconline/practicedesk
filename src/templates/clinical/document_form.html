@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ kind_label }}{% endblock %}
+{% block content %}
+{% include "clinical/_banner.html" %}
+<form method="post" class="mx-auto max-w-2xl pd-card space-y-3">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+  <h1 class="text-xl font-semibold">{{ kind_label }}</h1>
+  {% if kind == "prescription" %}
+    <p class="text-sm">The history and evaluation must be in the note first. Allergy and duplicate alerts appear before you issue. This is not a full interaction check, and PracticeDesk does not supply doses.</p>
+    {% for i in rows %}<fieldset class="border rounded-lg p-2 grid grid-cols-2 gap-2 text-sm"><legend>Medicine {{ forloop.counter }}</legend>
+      <input name="medicine_{{ i }}" placeholder="Medicine name" class="pd-input col-span-2"><input name="dosage_form_{{ i }}" placeholder="Dosage form" class="pd-input"><input name="strength_{{ i }}" placeholder="Strength" class="pd-input">
+      <input name="quantity_{{ i }}" placeholder="Quantity" class="pd-input"><input name="quantity_words_{{ i }}" placeholder="Quantity in words (Schedule 6)" class="pd-input">
+      <input name="repeats_{{ i }}" placeholder="Repeats" class="pd-input"><select name="schedule_{{ i }}" class="pd-input"><option value="">Schedule (optional)</option>{% for s in "012345678" %}<option value="{{ s }}">S{{ s }}</option>{% endfor %}</select>
+      <input name="directions_{{ i }}" placeholder="Directions for use" class="pd-input col-span-2"></fieldset>{% endfor %}
+  {% elif kind == "sick_note" %}
+    <label class="block text-sm">Examined on<input type="datetime-local" name="examined_at" class="pd-input" required></label>
+    <label class="block text-sm">Unfit from<input type="date" name="unfit_from" class="pd-input" required></label><label class="block text-sm">Unfit to<input type="date" name="unfit_to" class="pd-input" required></label>
+    <label class="block text-sm">Based on<select name="basis" class="pd-input"><option value="observation">My own observation</option><option value="patient_account">The patient's account</option></select></label>
+    <label class="flex gap-2 text-sm"><input type="checkbox" name="diagnosis_consent"> The patient consented to showing a diagnosis</label>
+    <label class="block text-sm">Diagnosis (shown only with consent)<input name="diagnosis" class="pd-input"></label><label class="block text-sm">Remarks<input name="remarks" class="pd-input"></label>
+  {% elif kind == "referral" %}
+    <label class="block text-sm">To<input name="recipient" class="pd-input" required></label><label class="block text-sm">Reason<textarea name="reason" class="pd-input" rows="2" required></textarea></label>
+    <label class="block text-sm">Relevant history<textarea name="history" class="pd-input" rows="2"></textarea></label><label class="block text-sm">Medicines<input name="medicines" class="pd-input"></label>
+    <label class="block text-sm">Allergies<input name="allergies" class="pd-input"></label><label class="block text-sm">Urgency<select name="urgency" class="pd-input"><option>Routine</option><option>Soon</option><option>Urgent</option></select></label>
+  {% elif kind == "lab_request" %}
+    <label class="block text-sm">Laboratory or radiology practice<input name="recipient" class="pd-input" required></label><label class="block text-sm">Tests<textarea name="tests" class="pd-input" rows="2" required></textarea></label>
+    <label class="block text-sm">Clinical information<textarea name="clinical_information" class="pd-input" rows="2" required></textarea></label><label class="block text-sm">ICD-10 code (if required)<input name="icd10" class="pd-input"></label>
+  {% elif kind == "visit_summary" %}
+    <label class="block text-sm">Plan in plain language<textarea name="plan" class="pd-input" rows="3" required></textarea></label><label class="block text-sm">Medicines<textarea name="medicines" class="pd-input" rows="2"></textarea></label>
+    <label class="block text-sm">Warning signs to come back for<textarea name="warning_signs" class="pd-input" rows="2"></textarea></label><label class="block text-sm">Follow-up date<input type="date" name="follow_up" class="pd-input"></label>
+  {% elif kind == "consent_form" %}
+    <label class="block text-sm">Title<input name="title" class="pd-input" required></label><label class="block text-sm">Version<input name="version" class="pd-input"></label>
+    <label class="block text-sm">Signatory<input name="signatory" class="pd-input" required></label><label class="block text-sm">Relationship to patient<input name="relationship" class="pd-input" required value="Self"></label>
+    <label class="block text-sm">Witness (if needed)<input name="witness" class="pd-input"></label><label class="block text-sm">Method<input name="method" class="pd-input" required value="Signed on paper"></label>
+    <label class="block text-sm">Text<textarea name="body" class="pd-input" rows="4"></textarea></label>
+  {% else %}
+    <label class="block text-sm">To<input name="recipient" class="pd-input" required></label><label class="block text-sm">Purpose<input name="purpose" class="pd-input" required></label><label class="block text-sm">Letter<textarea name="body" class="pd-input" rows="6" required></textarea></label>
+  {% endif %}
+  <button class="pd-btn">Save draft and preview</button></form>
+{% endblock %}

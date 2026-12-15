@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{ doc.get_kind_display }}</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 26mm 16mm; @bottom-left { content: "Verify at {{ verify_base }}"; font-size: 7pt; color: #555; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 7pt; } }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #111; }
+h1 { font-size: 15pt; margin: 0 0 6pt; } .muted { color: #555; font-size: 8.5pt; }
+.head { border-bottom: 2px solid {{ practice.brand_primary }}; padding-bottom: 6pt; margin-bottom: 10pt; display: flex; justify-content: space-between; }
+table { width: 100%; border-collapse: collapse; } td, th { border-bottom: 1px solid #ccc; padding: 3pt; text-align: left; vertical-align: top; }
+.box { border: 1px solid #999; padding: 6pt; margin: 8pt 0; } .warn { border: 2px solid #b00; color: #b00; font-weight: bold; padding: 6pt; margin: 8pt 0; }
+.verify { position: fixed; bottom: -14mm; right: 0; width: 70mm; font-size: 7pt; text-align: right; }
+.verify svg { width: 22mm; height: 22mm; }
+</style></head><body>
+<div class="head"><div><strong>{{ practice.legal_name|default:practice.name }}</strong><br><span class="muted">{{ practice.address|linebreaksbr }}<br>{{ practice.phone }} {{ practice.email }}{% if practice.practice_number %} · Practice no. {{ practice.practice_number }}{% endif %}</span></div>
+<div class="muted" style="text-align:right">{{ prof.registered_name }}<br>{{ prof.qualifications }}<br>{{ prof.get_council_display }} {{ prof.registration_number }}{% if prof.practice_number %}<br>Practice no. {{ prof.practice_number }}{% endif %}</div></div>
+<h1>{{ doc.get_kind_display }}</h1>
+<div class="box">Patient: <strong>{{ p.full_name }}</strong> · born {{ p.date_of_birth|date:"j F Y" }} (age {{ p.age }}) · {{ p.get_sex_display }}{% if p.id_number %} · ID {{ p.id_number }}{% endif %}{% if doc.kind == "prescription" or doc.kind == "referral" %}<br>Address: {{ p.address|default:"—" }}{% endif %}</div>
+{% block body %}{% endblock %}
+<p class="muted">Issued {{ issued_at|date:"j F Y H:i" }} · version {{ doc.version }}. This file is sealed by PracticeDesk (RegC Digital). The seal shows the file came from PracticeDesk and has not changed; it is not the practitioner's signature.</p>
+<div class="verify">{{ qr_svg|safe }}<br>{{ verify_url }}</div>
+</body></html>

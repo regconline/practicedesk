@@ -1,0 +1,5 @@
+{% extends "clinical/pdf/base.html" %}
+{% block body %}
+<p><strong>{{ c.title }}</strong>{% if c.version %} (version {{ c.version }}){% endif %}</p><p>{{ c.body|linebreaksbr }}</p>
+<p>Signatory: {{ c.signatory }} · Relationship: {{ c.relationship }}{% if c.witness %} · Witness: {{ c.witness }}{% endif %} · Method: {{ c.method }}</p>
+{% endblock %}

@@ -56,3 +56,47 @@ document.querySelectorAll("[data-pct]").forEach(function (el) {
     }).catch(function () { error.textContent = "Couldn't reach PracticeDesk. Check your connection and try again."; });
   });
 })();
+
+// Clinical note autosave every few seconds, with a visible status and a version check.
+(function () {
+  "use strict";
+  var form = document.getElementById("note-form");
+  if (!form) return;
+  var status = document.getElementById("save-status");
+  var dirty = false, saving = false;
+  form.addEventListener("input", function () { dirty = true; status.textContent = "Unsaved changes"; });
+  function save() {
+    if (!dirty || saving) return;
+    saving = true; dirty = false; status.textContent = "Saving…";
+    fetch(form.action, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json", "X-PD-Background": "1" }, credentials: "same-origin" })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        saving = false;
+        if (res.ok && res.d.ok) { form.querySelector("input[name=version]").value = res.d.version; status.textContent = "Saved " + res.d.saved_at; }
+        else { dirty = true; status.textContent = (res.d && res.d.error) || "Not saved"; }
+      })
+      .catch(function () { saving = false; dirty = true; status.textContent = "Offline: not saved yet"; });
+  }
+  setInterval(save, parseInt(form.getAttribute("data-autosave") || "5", 10) * 1000);
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); } });
+})();
+
+// ICD-10 suggestions.
+(function () {
+  "use strict";
+  var input = document.querySelector("[data-icd-search]");
+  if (!input) return;
+  var list = document.getElementById("icd-options"), timer;
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (input.value.length < 2) return;
+      fetch(input.getAttribute("data-icd-search") + "?q=" + encodeURIComponent(input.value), { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          list.textContent = "";
+          d.results.forEach(function (c) { var o = document.createElement("option"); o.value = c.code; o.label = c.code + " " + c.description; list.appendChild(o); });
+        });
+    }, 250);
+  });
+})();

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Sign note{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-2xl pd-card space-y-3">{% csrf_token %}
+  <h1 class="text-xl font-semibold">You are about to sign this note</h1>
+  <p class="rounded-lg bg-slate-100 p-3"><strong>{{ p.full_name }}</strong> · born {{ p.date_of_birth|date:"j M Y" }} · file {{ p.file_number }} · visit {{ enc.started_at|date:"j M Y H:i" }}</p>
+  <dl class="text-sm space-y-1">{% if note.presenting_complaint %}<dt class="font-medium">Presenting complaint</dt><dd>{{ note.presenting_complaint }}</dd>{% endif %}{% if note.history %}<dt class="font-medium">History</dt><dd>{{ note.history }}</dd>{% endif %}{% if note.examination %}<dt class="font-medium">Examination</dt><dd>{{ note.examination }}</dd>{% endif %}{% if note.assessment %}<dt class="font-medium">Assessment</dt><dd>{{ note.assessment }}</dd>{% endif %}{% if note.plan %}<dt class="font-medium">Plan</dt><dd>{{ note.plan }}</dd>{% endif %}{% if note.free_text %}<dt class="font-medium">Notes</dt><dd>{{ note.free_text }}</dd>{% endif %}</dl>
+  <p class="text-sm">Once signed, the note is locked. Corrections are added as dated addenda; the original always remains. You'll be asked for your passkey or authenticator code if your last check was more than 5 minutes ago.</p>
+  <button class="pd-btn">Sign and lock</button> <a class="underline text-sm" href="{% url 'encounter' enc.public_id %}">Back</a></form>
+{% endblock %}

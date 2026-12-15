@@ -93,6 +93,17 @@ resource vaultSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
+// Key Vault Certificate User: read the public part of the PDF seal certificate.
+resource vaultCerts 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(vault.id, appIdentity.id, 'certificate-user')
+  scope: vault
+  properties: {
+    principalId: appIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'db79e9a7-68ee-4b58-9aeb-b90e7c24fcba')
+  }
+}
+
 // ---------- Network: the database has no public endpoint ----------
 resource vnet 'Microsoft.Network/virtualNetworks@2024-01-01' = {
   name: '${prefix}-vnet'

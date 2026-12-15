@@ -1,0 +1,20 @@
+{% load static %}<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Verify a document · PracticeDesk</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body class="bg-slate-50 text-slate-900"><main class="mx-auto max-w-lg p-4 space-y-4">
+<h1 class="text-xl font-semibold">Verify a PracticeDesk document</h1>
+<p class="text-sm">Make sure the address bar shows <strong>{{ request.get_host }}/verify</strong>. This page does not replace a pharmacist's own checks.</p>
+{% if limited %}<p class="pd-card">Too many checks from this connection. Please try again later.</p>{% endif %}
+{% if result %}
+<section class="pd-card space-y-1" role="status">
+  <p class="text-2xl font-semibold {% if result == 'Valid' %}text-emerald-800{% elif result == 'Not found' or result == 'Cannot confirm' %}text-slate-700{% else %}text-red-800{% endif %}">{{ result }}</p>
+  {% if rec %}<p class="text-sm">{{ rec.kind }} · issued {{ rec.issued_at|date:"j M Y" }} · {{ rec.practice_name }} · {{ rec.practitioner_name }} · patient {{ rec.patient_initials }}</p>{% endif %}
+  {% if result == "Valid" %}<p class="text-xs">The record exists and has not been cancelled. Upload the PDF to also check that the file is unchanged.</p>{% endif %}
+</section>{% endif %}
+{% if reported %}<p class="pd-card">Thank you. The practitioner and practice owner have been told.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="pd-card space-y-2">{% csrf_token %}
+  <label class="block text-sm">Verification code<input name="code" value="{{ code }}" class="pd-input" required autocomplete="off"></label>
+  <label class="block text-sm">Optional: the PDF (checked in memory and discarded, 10 MB max)<input type="file" name="pdf" accept="application/pdf" class="pd-input"></label>
+  <button class="pd-btn">Check</button></form>
+{% if rec %}<form method="post" action="{% url 'verify-report' code %}" class="pd-card space-y-2">{% csrf_token %}<h2 class="font-semibold">Report a suspicious document</h2>
+  <input name="name" placeholder="Your name and pharmacy" class="pd-input" required><input name="contact" placeholder="Phone or email" class="pd-input" required><textarea name="details" rows="2" class="pd-input" placeholder="What looks wrong?"></textarea><button class="pd-btn-secondary">Report</button></form>{% endif %}
+</main></body></html>

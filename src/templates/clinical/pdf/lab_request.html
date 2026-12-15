@@ -1,0 +1,5 @@
+{% extends "clinical/pdf/base.html" %}
+{% block body %}
+<p>To: {{ c.recipient }}</p><p><strong>Tests requested</strong><br>{{ c.tests|linebreaksbr }}</p>
+<p><strong>Clinical information</strong><br>{{ c.clinical_information|linebreaksbr }}</p>{% if c.icd10 %}<p>ICD-10: {{ c.icd10 }}</p>{% endif %}
+{% endblock %}

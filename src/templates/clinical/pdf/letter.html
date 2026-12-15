@@ -1,0 +1,5 @@
+{% extends "clinical/pdf/base.html" %}
+{% block body %}
+<p>To: {{ c.recipient }}</p><p><strong>{{ c.purpose }}</strong></p><p>{{ c.body|linebreaksbr }}</p>
+<p style="margin-top:28pt">Signature: ______________________________</p>
+{% endblock %}

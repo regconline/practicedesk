@@ -1,0 +1,9 @@
+{% extends "clinical/pdf/base.html" %}
+{% block body %}
+<p>I examined the patient on {{ c.examined_at|slice:":10" }} at {{ c.examined_at|slice:"11:16" }}.</p>
+<p>In my opinion the patient {% if c.unfit_from == c.unfit_to %}was unfit for duty on {{ c.unfit_from }}{% else %}is unfit for duty from {{ c.unfit_from }} to {{ c.unfit_to }} (inclusive){% endif %}.</p>
+<p>This certificate is based on {% if c.basis == "observation" %}my own observation{% else %}the patient's account{% endif %}.</p>
+{% if show_diagnosis and c.diagnosis %}<p>Diagnosis (shown with the patient's consent): {{ c.diagnosis }}</p>{% endif %}
+{% if c.remarks %}<p>{{ c.remarks }}</p>{% endif %}
+<p style="margin-top:28pt">Signature: ______________________________</p>
+{% endblock %}

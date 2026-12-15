@@ -97,6 +97,21 @@ else
   echo "   kept existing key audit-checkpoint"
 fi
 
+# PDF seal certificate. Staging: self-signed in Key Vault (development trust only; key non-exportable).
+# Production: replace with a certificate from a CA that Adobe trusts before launch (decision D3).
+if [ "$ENVIRONMENT" = "staging" ] && ! az keyvault certificate show --vault-name "$KV_NAME" --name pdf-seal --output none 2>/dev/null; then
+  POLICY="$(az keyvault certificate get-default-policy -o json | python3 -c '
+import json,sys
+p=json.load(sys.stdin)
+p["keyProperties"].update({"exportable": False, "keySize": 3072, "keyType": "RSA", "reuseKey": False})
+p["x509CertificateProperties"]["subject"]="CN=PracticeDesk STAGING seal (not trusted), O=RegC Digital"
+p["x509CertificateProperties"]["validityInMonths"]=12
+p["x509CertificateProperties"]["keyUsage"]=["digitalSignature","nonRepudiation"]
+print(json.dumps(p))')"
+  az keyvault certificate create --vault-name "$KV_NAME" --name pdf-seal --policy "$POLICY" --output none
+  echo "   created staging certificate pdf-seal (self-signed, key non-exportable)"
+fi
+
 echo "4/5 GitHub deployment identity (OpenID Connect)..."
 APP_ID="$(az ad app list --display-name "$APP_NAME" --query '[0].appId' -o tsv)"
 if [ -z "$APP_ID" ]; then
@@ -132,8 +147,10 @@ done
 #   AcrPush: push images.
 az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
   --role Contributor --scope "$RG_ID" --output none 2>/dev/null || true
-ALLOWED_ROLES="12338af0-0e69-4776-bea7-57ae8d297424, 4633458b-17de-408a-b874-0445c86b69e6, ba92f5b4-2d11-453d-a403-e96b0029c9fe, db58b8e5-c6ad-4a2a-8342-4190687cbf4a, 7f951dda-4ed3-4680-a7ca-43fe172d538d"
+ALLOWED_ROLES="12338af0-0e69-4776-bea7-57ae8d297424, 4633458b-17de-408a-b874-0445c86b69e6, db79e9a7-68ee-4b58-9aeb-b90e7c24fcba, ba92f5b4-2d11-453d-a403-e96b0029c9fe, db58b8e5-c6ad-4a2a-8342-4190687cbf4a, 7f951dda-4ed3-4680-a7ca-43fe172d538d"
 CONDITION="((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${ALLOWED_ROLES}})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${ALLOWED_ROLES}}))"
+# Recreate so re-runs pick up the current list of allowed roles.
+az role assignment delete --assignee "$SP_ID" --role "Role Based Access Control Administrator" --scope "$RG_ID" --output none 2>/dev/null || true
 az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
   --role "Role Based Access Control Administrator" --scope "$RG_ID" \
   --condition "$CONDITION" --condition-version 2.0 --output none 2>/dev/null || true

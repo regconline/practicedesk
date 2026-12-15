@@ -19,6 +19,7 @@ dependencies = [
     "gunicorn>=23",
     "whitenoise>=6.7",
     "segno>=1.6.6",
+    "azure-keyvault-certificates>=4.12.0",
 ]
 
 [dependency-groups]
@@ -63,6 +64,14 @@ exclude = ["migrations/"]
 [[tool.mypy.overrides]]
 module = ["allauth.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["weasyprint", "weasyprint.*", "asn1crypto", "asn1crypto.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["clinical.seal"]
+disallow_untyped_calls = false  # pyHanko helpers are untyped
 
 [[tool.mypy.overrides]]
 module = ["accounts.adapters"]

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.get_kind_display }}{% endblock %}
+{% block content %}
+{% include "clinical/_banner.html" %}
+<section class="mx-auto max-w-3xl pd-card space-y-3">
+  <div class="flex flex-wrap items-center gap-2"><h1 class="text-xl font-semibold mr-auto">{{ doc.get_kind_display }} · version {{ doc.version }}</h1><span class="pd-badge bg-slate-100">{{ doc.get_status_display }}</span></div>
+  {% for a in alerts %}<p class="rounded-lg bg-red-50 border border-red-200 p-2 text-sm text-red-900" role="alert">{{ a }} (This is not a full interaction check.)</p>{% endfor %}
+  {% if doc.kind == "prescription" and doc.status != "issued" %}<p class="rounded-lg bg-amber-50 border border-amber-200 p-2 text-sm">No accredited signature provider is connected, so this prescription will say <strong>"Print and sign in ink before use"</strong> and cannot be sent as electronically signed.</p>{% endif %}
+  <dl class="text-sm grid grid-cols-3 gap-2">{% for k, v in fields %}<dt class="text-slate-500">{{ k|capfirst }}</dt><dd class="col-span-2 whitespace-pre-line">{{ v }}</dd>{% endfor %}</dl>
+  {% if rx_items %}<table class="w-full text-sm"><tr class="text-left"><th>Medicine</th><th>Form</th><th>Strength</th><th>Qty</th><th>Repeats</th><th>Directions</th></tr>{% for i in rx_items %}<tr><td>{{ i.medicine }}{% if i.schedule %} (S{{ i.schedule }}){% endif %}</td><td>{{ i.dosage_form }}</td><td>{{ i.strength }}</td><td>{{ i.quantity }}{% if i.quantity_words %} ({{ i.quantity_words }}){% endif %}</td><td>{{ i.repeats }}</td><td>{{ i.directions }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if doc.status == "draft" and can_issue %}
+  <form method="post" action="{% url 'document-issue' doc.public_id %}" class="rounded-lg bg-slate-100 p-3 space-y-2">{% csrf_token %}
+    <p class="text-sm">Issue for <strong>{{ p.full_name }}</strong>, born {{ p.date_of_birth|date:"j M Y" }}, file {{ p.file_number }}. The PDF is sealed by PracticeDesk and locked. You'll confirm with your passkey or authenticator.</p>
+    <button class="pd-btn">Issue document</button></form>
+  {% endif %}
+  {% if doc.status != "draft" and doc.pdf %}<p class="flex flex-wrap gap-2"><a class="pd-btn-secondary" href="{% url 'document-pdf' doc.public_id %}">View PDF</a><a class="pd-btn-secondary" href="{% url 'document-pdf' doc.public_id %}?download=1">Download</a></p>
+    <p class="text-xs text-slate-500">Issued {{ doc.issued_at|date:"j M Y H:i" }} · fingerprint {{ doc.pdf_sha256|slice:":16" }}… · seal certificate {{ doc.seal_certificate_serial|slice:":16" }} · practitioner signature: {% if doc.practitioner_signature == "accredited" %}accredited{% else %}none (platform seal only){% endif %}</p>{% endif %}
+  {% if doc.status == "issued" %}
+  <p><a class="pd-btn" href="{% url 'document-share' doc.public_id %}">Send securely</a></p>
+  <form method="post" action="{% url 'document-cancel' doc.public_id %}" class="flex flex-wrap gap-2 items-end">{% csrf_token %}<label class="text-sm">Reason<input name="reason" class="pd-input" required></label><button class="pd-btn-danger">Cancel document</button></form>
+  <form method="post" action="{% url 'document-replace' doc.public_id %}">{% csrf_token %}<input type="hidden" name="reason" value="Correction"><button class="pd-btn-secondary">Issue a corrected version</button></form>
+  <p class="text-xs text-slate-500">A downloaded or printed copy can't update itself. The verification page always shows the current status.</p>
+  {% endif %}
+  {% if doc.status == "cancelled" %}<p class="text-sm">Cancelled {{ doc.cancelled_at|date:"j M Y H:i" }}: {{ doc.cancel_reason }}</p>{% endif %}
+</section>
+{% endblock %}
