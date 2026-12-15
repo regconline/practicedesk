@@ -1,0 +1,8 @@
+{% extends "bookings/public/base.html" %}
+{% block content %}
+<form method="post" class="pd-card space-y-3">{% csrf_token %}<h1 class="text-xl font-semibold">Enter your code</h1>
+<p class="text-sm">If the details matched our records, a 6-digit code is on its way. It expires in 10 minutes.</p>
+{% if error %}<p class="text-sm text-red-700" role="alert">{{ error }}</p>{% endif %}
+<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required class="pd-input text-2xl tracking-widest" aria-label="Code">
+<button class="pd-btn w-full">Sign in</button><p class="text-sm"><a class="underline" href="/portal/">Ask for a new code</a></p></form>
+{% endblock %}

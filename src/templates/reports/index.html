@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-3">Reports</h1>
+<form method="get" class="flex flex-wrap gap-2 mb-3 text-sm"><select name="r" class="pd-input w-auto">{% for r in reports %}<option value="{{ r.key }}" {% if r.key == rep.key %}selected{% endif %}>{{ r.title }}</option>{% endfor %}{% if own_only %}<option value="invoiced">My invoices</option><option value="bookings">My bookings</option>{% endif %}</select>
+  <label>From <input type="date" name="from" value="{{ start|date:'Y-m-d' }}" class="pd-input w-auto"></label><label>To <input type="date" name="to" value="{{ end|date:'Y-m-d' }}" class="pd-input w-auto"></label>
+  <button class="pd-btn-secondary">Show</button><button name="format" value="csv" class="pd-btn-secondary">Download CSV</button></form>
+<h2 class="font-semibold mb-2">{{ rep.title }} · {{ start|date:"j M Y" }} to {{ end|date:"j M Y" }}</h2>
+<table class="pd-card w-full text-sm"><tr class="text-left">{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr>{% for row in rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ head|length }}">Nothing in this period.</td></tr>{% endfor %}</table>
+<p class="mt-3 text-sm"><a class="underline" href="{% url 'recalls' %}">Recalls</a></p>
+{% endblock %}

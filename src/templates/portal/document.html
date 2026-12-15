@@ -1,0 +1,6 @@
+{% extends "bookings/public/base.html" %}
+{% block content %}
+<div class="pd-card space-y-3"><h1 class="text-xl font-semibold">{{ share.document.get_kind_display }}</h1>
+<p class="text-sm">For {{ share.recipient_name }}. The download link works for 5 minutes. You can check it's genuine with the QR code on the document.</p>
+<a class="pd-btn" href="{{ file_url }}">Download PDF</a></div>
+{% endblock %}

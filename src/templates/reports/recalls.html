@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Recalls{% endblock %}
+{% block content %}
+<div class="flex items-center gap-2 mb-3"><h1 class="text-2xl font-semibold mr-auto">Recalls</h1><form method="post">{% csrf_token %}<input type="hidden" name="action" value="send"><button class="pd-btn-secondary">Send reminders due within 7 days</button></form></div>
+<p class="text-sm mb-3">Reminders only ask the patient to book. The reason stays with the practice.</p>
+<section class="pd-card divide-y divide-slate-100 text-sm mb-4">{% for r in recalls %}<div class="flex flex-wrap gap-2 py-2 items-center"><span class="mr-auto">{{ r.due_on|date:"j M Y" }} · {{ r.patient.full_name }} ({{ r.patient.file_number }}) · {{ r.reason }} · {{ r.get_status_display }}</span>
+<form method="post">{% csrf_token %}<input type="hidden" name="recall" value="{{ r.public_id }}"><button name="action" value="booked" class="pd-btn-secondary">Booked</button> <button name="action" value="close" class="pd-btn-secondary">Close</button></form></div>{% empty %}<p>No recalls due.</p>{% endfor %}</section>
+<form method="post" class="pd-card grid gap-2 md:grid-cols-4 text-sm">{% csrf_token %}<input type="hidden" name="action" value="add">
+<select name="patient" class="pd-input" required>{% for p in patients %}<option value="{{ p.public_id }}">{{ p.full_name }} · {{ p.file_number }}</option>{% endfor %}</select><input name="reason" placeholder="Reason (staff only)" class="pd-input"><input type="date" name="due_on" class="pd-input" required><button class="pd-btn-secondary">Add recall</button></form>
+{% endblock %}

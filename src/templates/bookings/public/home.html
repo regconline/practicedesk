@@ -2,7 +2,7 @@
 {% block content %}
 {% if p.welcome_line %}<p class="text-slate-700">{{ p.welcome_line }}</p>{% endif %}
 {% if p.holiday_message %}<p class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm">{{ p.holiday_message }}</p>{% endif %}
-{% if p.bookings_paused %}
+{% if not p.accepts_online_bookings %}
   <p class="pd-card">Online booking is paused at the moment. Please call {{ p.phone }}.</p>
 {% else %}
 <form method="get" action="/book/" class="pd-card space-y-4">

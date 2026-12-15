@@ -1,0 +1,6 @@
+{% extends "bookings/public/base.html" %}
+{% block content %}
+<form method="post" class="pd-card space-y-3">{% csrf_token %}<h1 class="text-xl font-semibold">Enter the access code</h1>
+<p class="text-sm">The practice gave you this code separately, for example by phone.</p>{% if error %}<p class="text-sm text-red-700" role="alert">That code is not right.</p>{% endif %}
+<input name="code" inputmode="numeric" maxlength="6" required class="pd-input text-2xl tracking-widest" aria-label="Access code"><button class="pd-btn w-full">Continue</button></form>
+{% endblock %}

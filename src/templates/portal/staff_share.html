@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Share document{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-4">
+<section class="pd-card text-sm"><h1 class="text-xl font-semibold mb-2">Send {{ doc.get_kind_display|lower }} securely</h1>
+<dl class="grid grid-cols-2 gap-1"><dt>Patient</dt><dd><strong>{{ p.full_name }}</strong></dd><dt>Date of birth</dt><dd>{{ p.date_of_birth|date:"j M Y" }}</dd><dt>File number</dt><dd>{{ p.file_number }}</dd><dt>Document</dt><dd>{{ doc.get_kind_display }} v{{ doc.version }} · {{ doc.issued_at|date:"j M Y" }}</dd><dt>Patient email</dt><dd>{{ p.email|default:"none" }}</dd></dl>
+<p class="mt-2 text-xs">We email a notice with a link, never the document. The link lasts 72 hours and asks for a one-time code.</p></section>
+<form method="post" class="pd-card space-y-2 text-sm">{% csrf_token %}<input type="hidden" name="action" value="send">
+<label class="block">Send to<select name="recipient_type" class="pd-input">{% for v, l in recipients %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+<input name="recipient_name" placeholder="Recipient name (not the patient)" class="pd-input"><input name="recipient_email" type="email" placeholder="Verified recipient email (not the patient)" class="pd-input">
+<label class="block">Patient's consent (needed for anyone else)<select name="consent" class="pd-input"><option value="">None</option>{% for c in consents %}<option value="{{ c.public_id }}">{{ c.kind }} · {{ c.given_at|date:"j M Y" }}</option>{% endfor %}</select></label>
+<label class="flex gap-2"><input type="checkbox" name="confirmed" required> I checked the patient, date of birth, file number, recipient and document.</label><button class="pd-btn">Send notice</button></form>
+{% if not doc.released_to_patient %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="release"><button class="pd-btn-secondary">Also show it in the patient's portal list</button></form>{% endif %}
+<section class="pd-card text-sm"><h2 class="font-semibold mb-2">Sent</h2>{% for s in shares %}<div class="flex flex-wrap gap-2 py-1 items-center"><span class="mr-auto">{{ s.sent_at|date:"j M H:i" }} · {{ s.recipient_name }} · {{ s.get_status_display }}</span>{% if s.status != "stopped" and s.status != "expired" %}<form method="post" class="flex gap-1">{% csrf_token %}<input type="hidden" name="action" value="stop"><input type="hidden" name="share" value="{{ s.public_id }}"><input name="reason" placeholder="Reason" class="pd-input w-40" required><button class="pd-btn-secondary">Stop access</button></form>{% endif %}</div>{% empty %}<p>Not sent yet.</p>{% endfor %}</section>
+</div>
+{% endblock %}

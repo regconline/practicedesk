@@ -1,0 +1,9 @@
+{% extends "bookings/public/base.html" %}
+{% block content %}
+<form method="post" class="pd-card space-y-3">{% csrf_token %}<h1 class="text-xl font-semibold">Patient sign-in</h1>
+<p class="text-sm">We'll email a one-time code. Parents and carers use their own email and the patient's date of birth.</p>
+{{ form.non_field_errors }}
+<label class="block text-sm font-medium">Email<input type="email" name="email" required class="pd-input" autocomplete="email" value="{{ form.email.value|default:'' }}"></label>
+<label class="block text-sm font-medium">Patient's date of birth<input type="date" name="date_of_birth" required class="pd-input"></label>
+<button class="pd-btn w-full">Send code</button></form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "bookings/public/base.html" %}
+{% block content %}
+<div class="flex items-center mb-3"><h1 class="text-xl font-semibold mr-auto">Hello {{ me.first_names }}</h1><a class="underline text-sm" href="/portal/sign-out/">Sign out</a></div>
+{% if messages %}{% for m in messages %}<p class="pd-card text-sm mb-2" role="status">{{ m }}</p>{% endfor %}{% endif %}
+{% for d in data %}
+<section class="pd-card mb-4 space-y-3 text-sm"><h2 class="font-semibold text-base">{{ d.p.full_name }}</h2>
+<div><h3 class="font-medium">Upcoming visits</h3><ul>{% for a in d.visits %}<li>{{ a.starts_at|date:"D j M, H:i" }} · {{ a.service.name }} · {{ a.get_status_display }}</li>{% empty %}<li>None booked. <a class="underline" href="/">Book a visit</a></li>{% endfor %}</ul></div>
+<div><h3 class="font-medium">Documents</h3><ul>{% for doc in d.documents %}<li>{{ doc.get_kind_display }} · {{ doc.issued_at|date:"j M Y" }} · ask the practice to send it to you securely</li>{% empty %}<li>None shared.</li>{% endfor %}</ul></div>
+<div><h3 class="font-medium">Invoices</h3><ul>{% for i in d.invoices %}<li class="flex flex-wrap gap-2 items-center"><span class="mr-auto">{{ i.number }} · R{{ i.total }} · balance R{{ i.balance }}</span>{% if i.balance > 0 %}<form method="post" action="/portal/pay/{{ i.public_id }}/">{% csrf_token %}<button class="pd-btn-secondary">Pay by card</button></form>{% endif %}</li>{% empty %}<li>None.</li>{% endfor %}</ul></div>
+<div><h3 class="font-medium">Consents</h3><ul>{% for c in d.consents %}<li class="flex gap-2 items-center"><span class="mr-auto">{{ c.kind }} · given {{ c.given_at|date:"j M Y" }}</span><form method="post" action="/portal/consent/{{ c.public_id }}/withdraw/">{% csrf_token %}<button class="pd-btn-secondary">Withdraw</button></form></li>{% empty %}<li>None recorded.</li>{% endfor %}</ul></div>
+</section>{% endfor %}
+{% if not rel %}<p class="mb-3"><a class="pd-btn-secondary" href="/portal/details/">Update my contact details</a></p>
+<form method="post" action="/portal/upload/" enctype="multipart/form-data" class="pd-card space-y-2 text-sm">{% csrf_token %}<h2 class="font-semibold">Send a result to your practitioner</h2><input name="title" placeholder="What is it?" class="pd-input"><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required><button class="pd-btn-secondary">Upload</button></form>{% endif %}
+{% endblock %}

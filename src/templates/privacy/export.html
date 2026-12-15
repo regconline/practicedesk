@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Export{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-lg pd-card space-y-3">{% csrf_token %}<h1 class="text-xl font-semibold">Export all practice data</h1>
+<p class="text-sm">A zip of every record as CSV, plus issued documents as PDF. It contains patient information: store it encrypted and delete it when you no longer need it. The export is logged.</p><button class="pd-btn">Download export</button></form>
+{% endblock %}
