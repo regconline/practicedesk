@@ -104,15 +104,26 @@ if [ -z "$APP_ID" ]; then
 fi
 SP_ID="$(az ad sp show --id "$APP_ID" --query id -o tsv 2>/dev/null || az ad sp create --id "$APP_ID" --query id -o tsv)"
 APP_OBJECT_ID="$(az ad app show --id "$APP_ID" --query id -o tsv)"
-SUBJECT="repo:${REPO}:environment:${ENVIRONMENT}"
-if ! az ad app federated-credential list --id "$APP_OBJECT_ID" --query "[?subject=='$SUBJECT']" -o tsv | grep -q .; then
-  az ad app federated-credential create --id "$APP_OBJECT_ID" --parameters "{
-    \"name\": \"github-${ENVIRONMENT}\",
-    \"issuer\": \"https://token.actions.githubusercontent.com\",
-    \"subject\": \"${SUBJECT}\",
-    \"audiences\": [\"api://AzureADTokenExchange\"]
-  }" --output none
-fi
+# GitHub sends either the classic subject or, for newer repositories, one with owner and repo IDs.
+# Trust both, for this repository's environment only.
+REPO_IDS="$(curl -fsSL "https://api.github.com/repos/${REPO}" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["owner"]["id"], d["id"])')"
+OWNER_ID="${REPO_IDS% *}"; REPO_ID="${REPO_IDS#* }"
+SUBJECTS=(
+  "github-${ENVIRONMENT}|repo:${REPO}:environment:${ENVIRONMENT}"
+  "github-${ENVIRONMENT}-ids|repo:${REPO%%/*}@${OWNER_ID}/${REPO#*/}@${REPO_ID}:environment:${ENVIRONMENT}"
+)
+for entry in "${SUBJECTS[@]}"; do
+  CRED_NAME="${entry%%|*}"; SUBJECT="${entry#*|}"
+  if ! az ad app federated-credential list --id "$APP_OBJECT_ID" --query "[?subject=='$SUBJECT']" -o tsv | grep -q .; then
+    az ad app federated-credential create --id "$APP_OBJECT_ID" --parameters "{
+      \"name\": \"${CRED_NAME}\",
+      \"issuer\": \"https://token.actions.githubusercontent.com\",
+      \"subject\": \"${SUBJECT}\",
+      \"audiences\": [\"api://AzureADTokenExchange\"]
+    }" --output none
+    echo "   trusted GitHub subject ${SUBJECT}"
+  fi
+done
 
 # Least privilege, scoped to this resource group only:
 #   Contributor: create and update resources.
