@@ -29,6 +29,8 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
+      - name: PDF libraries (WeasyPrint)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
       - name: Create database roles like Azure (migration role is not a superuser)
         env:
           PGPASSWORD: ci-only-superuser
