@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Reset sign-in steps after an identity check</h1>
+<p>Use only for a solo owner who has lost every sign-in step. Record the identity check (ID document and a live video call). The reset completes after 24 hours and the person is alerted.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="submit" value="Schedule reset"></form>
+{% endblock %}

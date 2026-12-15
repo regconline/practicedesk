@@ -1,0 +1,8 @@
+Hello {{ owner }},
+
+{{ staff }} at {{ practice }} says they've lost access to their passkey or authenticator app and asked for a reset.
+
+Before you approve it, confirm it's really them, for example by phone on a number you already have, or in person.
+Then sign in to PracticeDesk and go to Staff > Sign-in reset requests.
+
+RegC PracticeDesk

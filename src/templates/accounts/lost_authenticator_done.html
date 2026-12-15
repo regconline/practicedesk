@@ -1,0 +1,7 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% block head_title %}Request received{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">Request received</h1>
+<p class="text-sm text-slate-700">If that address has a PracticeDesk account, the practice owner has been asked to confirm your identity and approve the reset. You'll get an email when it's done.</p>
+<p><a class="underline" href="{% url 'account_login' %}">Back to sign in</a></p>
+{% endblock %}

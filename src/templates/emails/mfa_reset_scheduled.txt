@@ -1,0 +1,8 @@
+Hello {{ name }},
+
+RegC Digital has been asked to reset your PracticeDesk sign-in steps, after an identity check.
+For your protection the reset will only happen after {{ not_before|date:"j F Y \a\t H:i" }}.
+
+If you didn't ask for this, contact RegC Digital straight away so it can be stopped.
+
+RegC PracticeDesk

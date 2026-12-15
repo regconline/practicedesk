@@ -6,3 +6,8 @@ __pycache__/
 htmlcov/
 staticfiles/
 node_modules/
+frontend/node_modules/
+src/static/css/app.css
+src/static/vendor/
+staticfiles/
+.local-storage/

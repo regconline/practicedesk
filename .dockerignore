@@ -4,3 +4,10 @@
 docs
 infra
 node_modules
+frontend/node_modules
+staticfiles
+.local-storage
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage

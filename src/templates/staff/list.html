@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+  <h1 class="text-2xl font-semibold">Staff</h1>
+  <p class="text-sm text-slate-600">{{ plan.name }} plan · practitioners {{ seats.practitioners }}{% if plan.max_practitioners %} of {{ plan.max_practitioners }}{% endif %} · other staff {{ seats.others }}{% if plan.max_other_staff is not None %} of {{ plan.max_other_staff }}{% endif %} (including pending invitations)</p>
+</div>
+
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 mb-6">
+  {% for m in members %}
+  <div class="p-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="font-medium">{{ m.user.full_name }} {% if m.status == "removed" %}<span class="text-xs rounded bg-slate-100 px-2 py-0.5">Removed {{ m.removed_at|date:"j M Y" }}</span>{% endif %}</p>
+      <p class="text-sm text-slate-600">{{ m.get_role_display }}{% if m.role == "manager" and m.manager_can_manage_staff %} · can manage staff and security{% endif %}{% if m.is_registered_practitioner %} · registration checked{% endif %}</p>
+    </div>
+    {% if m.status == "active" and m.role != "owner" and m.pk != membership.pk %}
+    <div class="flex flex-wrap gap-2">
+      <form method="post" action="{% url 'staff-role' m.public_id %}" class="flex flex-wrap gap-2 items-center">
+        {% csrf_token %}
+        <label class="sr-only" for="role-{{ m.pk }}">Role</label>
+        <select id="role-{{ m.pk }}" name="role" class="rounded-lg border border-slate-300 px-2 py-1 text-sm">
+          {% for value, label in roles %}<option value="{{ value }}" {% if value == m.role %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <label class="text-xs flex items-center gap-1"><input type="checkbox" name="manager_can_manage_staff" {% if m.manager_can_manage_staff %}checked{% endif %}> Manager may manage staff</label>
+        <button class="rounded-lg border border-slate-300 px-3 py-1 text-sm">Save role</button>
+      </form>
+      <details class="text-sm">
+        <summary class="cursor-pointer rounded-lg border border-red-300 text-red-800 px-3 py-1">Remove</summary>
+        <form method="post" action="{% url 'staff-remove' m.public_id %}" class="mt-2 space-y-2">
+          {% csrf_token %}
+          <label class="block">Reason<input name="reason" required maxlength="500" class="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1"></label>
+          <button class="rounded-lg bg-red-700 text-white px-3 py-1">Remove and sign out now</button>
+        </form>
+      </details>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+{% if invites %}
+<h2 class="text-lg font-semibold mb-2">Pending invitations</h2>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 mb-6">
+  {% for inv in invites %}
+  <div class="p-4 flex flex-wrap items-center justify-between gap-2">
+    <p class="text-sm"><span class="font-medium">{{ inv.full_name }}</span> · {{ inv.get_role_display }} · expires {{ inv.expires_at|date:"j M H:i" }}</p>
+    <form method="post" action="{% url 'invite-revoke' inv.public_id %}">{% csrf_token %}<button class="text-sm underline">Cancel invitation</button></form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<h2 class="text-lg font-semibold mb-2">Invite someone</h2>
+<form method="post" action="{% url 'staff-invite' %}" class="rounded-2xl bg-white border border-slate-200 p-5 grid gap-3 md:grid-cols-3">
+  {% csrf_token %}
+  <label class="text-sm">Full name<input name="full_name" required maxlength="150" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <label class="text-sm">Their own email<input type="email" name="email" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <label class="text-sm">Role<select name="role" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">{% for value, label in roles %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+  <p class="text-xs text-slate-500 md:col-span-2">Each person needs their own account. Shared addresses like reception@ are not accepted. The link works once and expires after 48 hours.</p>
+  <button class="rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Send invitation</button>
+</form>
+<p class="mt-4 text-sm"><a class="underline" href="{% url 'mfa-resets' %}">Sign-in reset requests</a></p>
+{% endblock %}

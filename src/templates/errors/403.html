@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}You don't have access to this{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+  <h1 class="text-xl font-semibold">You don't have access to this</h1>
+  <p class="text-sm text-slate-700">Your role doesn't allow this, or it belongs to another practice. The attempt was recorded.</p>
+  <p><a class="underline" href="/desk/">Go to your home page</a></p>
+</div>
+{% endblock %}

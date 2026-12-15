@@ -1,0 +1,7 @@
+Hello {{ name }},
+
+Your PracticeDesk account was just signed in to from a new device: {{ device }}, on {{ when|date:"j F Y \a\t H:i" }}.
+
+If this was you, there's nothing to do. If it wasn't, sign in, go to My account > See active sessions, sign out everywhere, and change your password. Then tell your practice owner.
+
+RegC PracticeDesk

@@ -1,0 +1,7 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% block head_title %}Invitation only{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">Accounts are by invitation</h1>
+<p class="text-sm text-slate-700">PracticeDesk accounts are created from an invitation sent by your practice owner. If you're a practice owner, RegC Digital sets up your practice and emails you an invitation.</p>
+<p><a class="underline" href="{% url 'account_login' %}">Back to sign in</a></p>
+{% endblock %}

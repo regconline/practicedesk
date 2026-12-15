@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Set up a second sign-in step{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  <h1 class="text-xl font-semibold">One more step to protect patient information</h1>
+  <p class="text-sm text-slate-700">Every PracticeDesk account needs a second sign-in step. Choose one now. You can add the other later.</p>
+  <a href="{% url 'mfa_add_webauthn' %}" class="block rounded-xl border border-teal-700 p-4 hover:bg-teal-50">
+    <span class="font-medium text-teal-900">Use a passkey</span>
+    <span class="block text-sm text-slate-600">Your phone's fingerprint or face unlock, or a security key. Quickest and safest.</span>
+  </a>
+  <a href="{% url 'mfa_activate_totp' %}" class="block rounded-xl border border-slate-300 p-4 hover:bg-slate-50">
+    <span class="font-medium">Use an authenticator app</span>
+    <span class="block text-sm text-slate-600">Google Authenticator, Microsoft Authenticator or similar. Shows a 6-digit code.</span>
+  </a>
+  <p class="text-xs text-slate-500">You'll also get 10 recovery codes. Keep them somewhere safe and private. SMS is not used as a sign-in step.</p>
+</div>
+{% endblock %}

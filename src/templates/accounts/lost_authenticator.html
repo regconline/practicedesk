@@ -1,0 +1,14 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% block head_title %}Lost your authenticator{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">Lost your phone or security key?</h1>
+<p class="text-sm text-slate-700">First try one of your recovery codes on the sign-in screen. If you can't, ask for a reset. Your practice owner must confirm who you are before approving it. Solo owners: RegC Digital will contact you to check your identity, and the reset waits 24 hours.</p>
+<form method="post" class="space-y-3">
+  {% csrf_token %}
+  <label class="block text-sm">Your email address{{ form.email.errors }}
+    <input type="email" name="email" required autocomplete="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <label class="block text-sm">What happened?{{ form.reason.errors }}
+    <textarea name="reason" rows="3" maxlength="500" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></textarea></label>
+  <button class="w-full rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Ask for a reset</button>
+</form>
+{% endblock %}

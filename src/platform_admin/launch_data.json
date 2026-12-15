@@ -1,0 +1,36 @@
+{
+  "_note": "Loaded once into an empty database. After that, edit plans, prices and legal texts in the RegC admin console.",
+  "plans": [
+    {
+      "code": "solo", "name": "Solo", "max_practitioners": 1, "max_other_staff": 1,
+      "white_label": false, "custom_booking_domain": false, "custom_permission_sets": false,
+      "dedicated_database_option": false, "is_custom_quote": false,
+      "setup_fee_cents": 150000, "trial_days": 30, "extra_consultation_cents": 4500,
+      "monthly_cap_cents": 375000, "vat_rate_percent": "0",
+      "bands": [[50, 79900]]
+    },
+    {
+      "code": "practice", "name": "Practice", "max_practitioners": 5, "max_other_staff": null,
+      "white_label": true, "custom_booking_domain": true, "custom_permission_sets": true,
+      "dedicated_database_option": false, "is_custom_quote": false,
+      "setup_fee_cents": 350000, "trial_days": 0, "extra_consultation_cents": 1500,
+      "monthly_cap_cents": 675000, "vat_rate_percent": "0",
+      "bands": [[50, 229900], [100, 375000]]
+    },
+    {
+      "code": "group", "name": "Group", "max_practitioners": null, "max_other_staff": null,
+      "white_label": true, "custom_booking_domain": true, "custom_permission_sets": true,
+      "dedicated_database_option": true, "is_custom_quote": true,
+      "setup_fee_cents": 0, "trial_days": 0, "extra_consultation_cents": 0,
+      "monthly_cap_cents": null, "vat_rate_percent": "0",
+      "bands": []
+    }
+  ],
+  "legal": [
+    {
+      "kind": "confidentiality", "version": "draft-1",
+      "title": "Confidentiality undertaking",
+      "body": "DRAFT FOR LEGAL REVIEW. This text is a structure only and has not been written or approved by a lawyer.\n\n1. Who this applies to\n[Lawyer to complete: every practice staff member and every RegC Digital employee or contractor with access to PracticeDesk.]\n\n2. Information covered\n[Lawyer to complete: patient information and other personal information processed in PracticeDesk.]\n\n3. Your obligations\n[Lawyer to complete, with reference to POPIA and the practice's own policies.]\n\n4. Reporting a suspected breach\n[Lawyer to complete: who to tell and how quickly.]\n\n5. After you leave\n[Lawyer to complete.]\n\nBy accepting, you confirm you have read this undertaking. Your acceptance, its version and the date are recorded."
+    }
+  ]
+}

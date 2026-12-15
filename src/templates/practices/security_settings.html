@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Security settings{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-lg rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  {% csrf_token %}
+  <h1 class="text-xl font-semibold">Practice security settings</h1>
+  {% for field in form %}
+  <label class="block text-sm">{{ field.label }}
+    <input type="number" name="{{ field.html_name }}" value="{{ field.value }}" min="1" max="{% if field.name == 'idle_lock_minutes' %}10{% else %}12{% endif %}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+  </label>
+  <p class="text-xs text-slate-500">{{ field.help_text }}</p>
+  {% for e in field.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+  {% endfor %}
+  <button class="rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Save</button>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+Hello {{ name }},
+
+Your PracticeDesk sign-in steps (passkeys and authenticator app) were reset, and you were signed out everywhere.
+Next time you sign in with your password, you'll be asked to set up a new passkey or authenticator app.
+
+If you didn't ask for this, contact your practice owner and RegC Digital straight away.
+
+RegC PracticeDesk

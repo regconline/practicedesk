@@ -1,0 +1,17 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% block head_title %}Join {{ inv.practice.name }}{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">Join {{ inv.practice.name }}</h1>
+<p class="text-sm text-slate-700">Hi {{ inv.full_name }}. You've been invited as <strong>{{ inv.get_role_display }}</strong>. Your account email is <strong>{{ inv.email }}</strong>.</p>
+<form method="post" class="space-y-3">
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="text-sm text-red-700" role="alert">{{ e }}</p>{% endfor %}
+  <label class="block text-sm">Create a password (at least 12 characters)
+    <input type="password" name="password1" required minlength="12" autocomplete="new-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  {% for e in form.password1.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+  <label class="block text-sm">Repeat the password
+    <input type="password" name="password2" required minlength="12" autocomplete="new-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <p class="text-xs text-slate-500">Next, you'll set up a passkey or authenticator app. Both are required for every account.</p>
+  <button class="w-full rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Create account</button>
+</form>
+{% endblock %}

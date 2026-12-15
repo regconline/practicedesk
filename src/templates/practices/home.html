@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold">{{ practice.name }}</h1>
+<p class="text-sm text-slate-600 mb-6">You're signed in as {{ user.full_name }} · {{ membership.get_role_display }}</p>
+<div class="grid gap-4 md:grid-cols-3">
+  <section class="rounded-2xl bg-white border border-slate-200 p-5">
+    <h2 class="font-semibold">Plan</h2>
+    <p class="text-sm text-slate-700 mt-1">{{ plan.name }} · {{ practice.get_status_display }}{% if practice.trial_ends_on %} until {{ practice.trial_ends_on|date:"j M Y" }}{% endif %}</p>
+    <p class="text-sm text-slate-700">Practitioners: {{ seats.practitioners }}{% if plan.max_practitioners %} of {{ plan.max_practitioners }}{% endif %}</p>
+    <p class="text-sm text-slate-700">Other staff: {{ seats.others }}{% if plan.max_other_staff is not None %} of {{ plan.max_other_staff }}{% endif %}</p>
+  </section>
+  {% if "staff.manage" in caps %}
+  <a href="{% url 'staff-list' %}" class="rounded-2xl bg-white border border-slate-200 p-5 hover:border-teal-600">
+    <h2 class="font-semibold">Staff and roles</h2>
+    <p class="text-sm text-slate-700 mt-1">Invite people, change roles, remove access.</p>
+  </a>
+  {% endif %}
+  {% if "audit.view" in caps %}
+  <a href="{% url 'audit-log' %}" class="rounded-2xl bg-white border border-slate-200 p-5 hover:border-teal-600">
+    <h2 class="font-semibold">Audit log</h2>
+    <p class="text-sm text-slate-700 mt-1">Who did what, and when. Search and export.</p>
+  </a>
+  {% endif %}
+  <a href="{% url 'account-security' %}" class="rounded-2xl bg-white border border-slate-200 p-5 hover:border-teal-600">
+    <h2 class="font-semibold">My account</h2>
+    <p class="text-sm text-slate-700 mt-1">Passkeys, authenticator app, devices and sessions.</p>
+  </a>
+</div>
+{% endblock %}

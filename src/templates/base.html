@@ -1,0 +1,62 @@
+{% load static %}<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{% block head_title %}PracticeDesk{% endblock %}{% endblock %} · RegC PracticeDesk</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer nonce="{{ csp_nonce }}"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased"
+      {% if user.is_authenticated %}data-idle-minutes="{{ idle_lock_minutes }}"{% endif %}>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-3 focus:bg-white">Skip to content</a>
+  <header class="bg-white border-b border-slate-200">
+    <div class="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3 flex-wrap">
+      <a href="/desk/" class="font-semibold text-teal-800">PracticeDesk</a>
+      {% if practice %}
+        <a href="{% url 'practice-switch' %}" class="text-sm rounded-full bg-teal-50 text-teal-900 px-3 py-1" title="Switch practice">{{ practice.name }} ▾</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+      <nav class="ml-auto flex items-center gap-3 text-sm flex-wrap" aria-label="Main">
+        {% if membership %}
+          <a href="{% url 'desk-home' %}" class="hover:underline">Home</a>
+          {% if "staff.manage" in caps %}<a href="{% url 'staff-list' %}" class="hover:underline">Staff</a>{% endif %}
+          {% if "audit.view" in caps %}<a href="{% url 'audit-log' %}" class="hover:underline">Audit log</a>{% endif %}
+          {% if "security.settings" in caps %}<a href="{% url 'security-settings' %}" class="hover:underline">Security</a>{% endif %}
+        {% endif %}
+        <a href="{% url 'account-security' %}" class="hover:underline">My account</a>
+        <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="hover:underline">Sign out</button></form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main" class="mx-auto max-w-5xl px-4 py-6">
+    {% if messages %}
+      <div class="space-y-2 mb-4" role="status">
+        {% for message in messages %}
+          <p class="rounded-lg px-4 py-3 text-sm {% if message.tags == 'error' %}bg-red-50 text-red-900 border border-red-200{% elif message.tags == 'success' %}bg-emerald-50 text-emerald-900 border border-emerald-200{% else %}bg-sky-50 text-sky-900 border border-sky-200{% endif %}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block page %}{% block content %}{% endblock %}{% endblock %}
+  </main>
+  <footer class="mx-auto max-w-5xl px-4 py-6 text-xs text-slate-500">RegC PracticeDesk · RegC Digital</footer>
+
+  {% if user.is_authenticated %}
+  <div id="lock-screen" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <form id="unlock-form" class="w-full max-w-sm rounded-2xl bg-white p-6 space-y-4" method="post" action="{% url 'session-unlock' %}">
+      {% csrf_token %}
+      <h2 id="lock-title" class="text-lg font-semibold">Screen locked</h2>
+      <p class="text-sm text-slate-600">You were idle, so we locked the screen. Your open work is kept. Enter your password or a code from your authenticator app.</p>
+      <label class="block text-sm">Password<input type="password" name="password" autocomplete="current-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+      <label class="block text-sm">or authenticator code<input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+      <p id="unlock-error" class="text-sm text-red-700" role="alert"></p>
+      <button class="w-full rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Unlock</button>
+      <p class="text-center text-sm"><a class="underline" href="{% url 'account_logout' %}">Sign out instead</a></p>
+    </form>
+  </div>
+  {% endif %}
+{% block extra_body %}{% endblock %}
+</body>
+</html>

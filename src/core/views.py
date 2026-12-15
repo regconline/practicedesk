@@ -1,11 +1,22 @@
-from django.db import connection
+from __future__ import annotations
+
 from django.http import HttpRequest, HttpResponse
-from django.views.decorators.http import require_GET
+from django.shortcuts import render
 
 
-@require_GET
-def healthz(request: HttpRequest) -> HttpResponse:
-    """Liveness and database readiness for Container Apps probes. Returns no data."""
-    with connection.cursor() as cur:
-        cur.execute("SELECT 1")
-    return HttpResponse("ok", content_type="text/plain")
+def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
+    return render(request, "errors/csrf.html", status=403)
+
+
+def permission_denied(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:
+    return render(request, "errors/403.html", status=403)
+
+
+def not_found(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:
+    return render(request, "errors/404.html", status=404)
+
+
+def server_error(request: HttpRequest) -> HttpResponse:
+    from django.template import loader
+
+    return HttpResponse(loader.get_template("errors/500.html").render(), status=500)

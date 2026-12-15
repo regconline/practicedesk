@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Choose a practice{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  <h1 class="text-xl font-semibold">Choose a practice</h1>
+  {% if memberships %}
+  <form method="post" class="space-y-2">
+    {% csrf_token %}
+    {% for m in memberships %}
+      <button name="practice" value="{{ m.practice.public_id }}" class="w-full text-left rounded-xl border border-slate-300 p-4 hover:border-teal-600">
+        <span class="font-medium">{{ m.practice.name }}</span>
+        <span class="block text-sm text-slate-600">{{ m.get_role_display }}</span>
+      </button>
+    {% endfor %}
+  </form>
+  {% else %}
+  <p class="text-sm text-slate-700">You don't belong to any practice at the moment. If you expected to, ask the practice owner to invite you again.</p>
+  {% endif %}
+</div>
+{% endblock %}

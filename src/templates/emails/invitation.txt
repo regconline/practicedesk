@@ -1,0 +1,10 @@
+Hello {{ name }},
+
+{{ inviter }} has invited you to join {{ practice }} on RegC PracticeDesk as {{ role }}.
+
+Accept the invitation here (the link works once and expires on {{ expires|date:"j F Y \a\t H:i" }}):
+{{ base_url }}/invite/{{ token }}/
+
+If you weren't expecting this, you can ignore this email.
+
+RegC PracticeDesk

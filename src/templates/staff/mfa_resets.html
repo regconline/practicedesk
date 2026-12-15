@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign-in reset requests{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-2">Sign-in reset requests</h1>
+<p class="text-sm text-slate-600 mb-4">Only approve after confirming the person's identity yourself, for example by phone on a number you already have, or in person. Approving removes their passkeys and authenticator app; they set new ones at their next sign-in.</p>
+<section class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100">
+  {% for r in resets %}
+  <div class="p-4 space-y-2">
+    <p class="font-medium">{{ r.user.full_name }} <span class="text-sm text-slate-500">· {{ r.created_at|date:"j M Y H:i" }}</span></p>
+    <p class="text-sm text-slate-700">{{ r.reason }}</p>
+    {% if membership.role == "owner" %}
+    <form method="post" action="{% url 'mfa-reset-decide' r.public_id %}" class="flex flex-wrap gap-3 items-center">
+      {% csrf_token %}
+      <label class="text-sm flex items-center gap-2"><input type="checkbox" name="confirmed_identity"> I confirmed who this is</label>
+      <button name="decision" value="approve" class="rounded-lg bg-teal-700 text-white px-3 py-1 text-sm">Approve reset</button>
+      <button name="decision" value="reject" class="rounded-lg border border-slate-300 px-3 py-1 text-sm">Reject</button>
+    </form>
+    {% else %}<p class="text-xs text-slate-500">Only the practice owner can approve.</p>{% endif %}
+  </div>
+  {% empty %}<p class="p-4 text-sm text-slate-600">No requests waiting.</p>{% endfor %}
+</section>
+{% endblock %}

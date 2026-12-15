@@ -87,6 +87,16 @@ else
   echo "   kept existing key practice-kek"
 fi
 
+# Audit checkpoint signing key (ES256). Non-exportable.
+if ! az keyvault key show --vault-name "$KV_NAME" --name audit-checkpoint --output none 2>/dev/null; then
+  if [ "$KEY_TYPE" = "RSA-HSM" ]; then EC_TYPE="EC-HSM"; else EC_TYPE="EC"; fi
+  az keyvault key create --vault-name "$KV_NAME" --name audit-checkpoint --kty "$EC_TYPE" --curve P-256 \
+    --ops sign verify --output none
+  echo "   created key audit-checkpoint ($EC_TYPE P-256)"
+else
+  echo "   kept existing key audit-checkpoint"
+fi
+
 echo "4/5 GitHub deployment identity (OpenID Connect)..."
 APP_ID="$(az ad app list --display-name "$APP_NAME" --query '[0].appId' -o tsv)"
 if [ -z "$APP_ID" ]; then

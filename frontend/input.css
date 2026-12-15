@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@source "../src/templates";
+@source "../src/static/js";
+
+/* allauth's own pages (MFA, passkeys, sessions) use plain elements; give them the app's look. */
+@layer components {
+  .allauth h1 { @apply text-xl font-semibold; }
+  .allauth h2 { @apply text-lg font-semibold mt-4; }
+  .allauth p { @apply text-sm text-slate-700; }
+  .allauth input[type=text], .allauth input[type=email], .allauth input[type=password], .allauth input:not([type]) {
+    @apply mt-1 w-full rounded-lg border border-slate-300 px-3 py-2;
+  }
+  .allauth label { @apply block text-sm; }
+  .allauth button, .allauth a[role=button] { @apply rounded-lg bg-teal-700 px-4 py-2 text-white font-medium mt-2; }
+  .allauth table { @apply w-full text-sm; }
+  .allauth ul.errorlist { @apply text-sm text-red-700; }
+}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Unlock{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto max-w-sm rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <h1 class="text-xl font-semibold">Screen locked</h1>
+  <p class="text-sm text-slate-600">Enter your password or a code from your authenticator app to carry on.</p>
+  <label class="block text-sm">Password<input type="password" name="password" autocomplete="current-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <label class="block text-sm">or authenticator code<input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+  <button class="w-full rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Unlock</button>
+</form>
+{% endblock %}

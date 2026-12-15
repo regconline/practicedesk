@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+  {% if doc.needs_legal_review %}<p class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900">Draft for legal review. RegC Digital has not yet had this text approved by a lawyer.</p>{% endif %}
+  <h1 class="text-xl font-semibold">{{ doc.title }}</h1>
+  <p class="text-xs text-slate-500">Version {{ doc.version }}</p>
+  <div class="text-sm whitespace-pre-line text-slate-800">{{ doc.body }}</div>
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label class="flex gap-2 items-start text-sm"><input type="checkbox" name="agree" value="yes" required class="mt-1"> I have read and accept this undertaking.</label>
+    <button class="rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Accept and continue</button>
+  </form>
+</article>
+{% endblock %}

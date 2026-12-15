@@ -12,14 +12,15 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: pd_app
-          POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: practicedesk
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-superuser
+          POSTGRES_DB: postgres
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U pd_app" --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-secret
+      DB_USER: pd_migrator
       DB_PASSWORD: ci-only-password
       DB_HOST: localhost
     steps:
@@ -28,6 +29,12 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
+      - name: Create database roles like Azure (migration role is not a superuser)
+        env:
+          PGPASSWORD: ci-only-superuser
+        run: |
+          psql -h localhost -U postgres -c "CREATE ROLE pd_migrator LOGIN CREATEDB CREATEROLE PASSWORD 'ci-only-password'"
+          psql -h localhost -U postgres -c "CREATE DATABASE practicedesk OWNER pd_migrator"
       - name: Lint and format
         run: uv run ruff check src && uv run ruff format --check src
       - name: Type check

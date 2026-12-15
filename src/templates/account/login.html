@@ -1,0 +1,34 @@
+{% extends "allauth/layouts/entrance.html" %}
+{% block head_title %}Sign in{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold">Sign in to PracticeDesk</h1>
+<form method="post" action="{% url 'account_login' %}" class="space-y-3">
+  {% csrf_token %}
+  {% for field in form %}
+    {% if field.name != "remember" %}
+    <label class="block text-sm">{{ field.label }}
+      <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" {% if field.value and field.name != "password" %}value="{{ field.value }}"{% endif %}
+             autocomplete="{% if field.name == 'password' %}current-password{% else %}email{% endif %}" required
+             class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+    </label>
+    {% for e in field.errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}
+    {% endif %}
+  {% endfor %}
+  {% for e in form.non_field_errors %}<p class="text-sm text-red-700" role="alert">{{ e }}</p>{% endfor %}
+  {{ redirect_field }}
+  <button class="w-full rounded-lg bg-teal-700 px-4 py-2 text-white font-medium">Sign in</button>
+</form>
+{% if PASSKEY_LOGIN_ENABLED %}
+<div class="border-t border-slate-200 pt-4">
+  <button type="submit" form="mfa_login" id="passkey_login" class="w-full rounded-lg border border-teal-700 px-4 py-2 text-teal-800 font-medium">Sign in with a passkey</button>
+</div>
+{% endif %}
+<p class="text-sm flex flex-wrap gap-x-4 gap-y-1">
+  <a class="underline" href="{% url 'account_reset_password' %}">Forgot your password?</a>
+  <a class="underline" href="{% url 'lost-authenticator' %}">Lost your authenticator?</a>
+</p>
+<p class="text-xs text-slate-500">PracticeDesk accounts are by invitation only. Ask your practice owner to invite you.</p>
+{% endblock %}
+{% block extra_body %}
+  {% if PASSKEY_LOGIN_ENABLED %}{% include "mfa/webauthn/snippets/login_script.html" with button_id="passkey_login" %}{% endif %}
+{% endblock %}
