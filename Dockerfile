@@ -1,5 +1,5 @@
 # --- Front-end assets: Tailwind CSS and pinned browser libraries ---
-FROM node:22-slim AS assets
+FROM node:25-slim AS assets
 WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
